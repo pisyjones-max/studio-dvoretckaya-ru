@@ -62,6 +62,9 @@ function bot_callback($cq) {
         if (!price_admin($chat)) { tg_call('sendMessage', ['chat_id' => $chat, 'text' => 'Менять цены может только администратор.']); return; }
         bot_price_callback($chat, $data);
     }
+    if ($data === 'leads' || strpos($data, 'leads:') === 0 || strpos($data, 'lead:') === 0) {
+        if (price_admin($chat)) bot_leads_callback($chat, $data);
+    }
 }
 
 function bot_handle_update($u) {
@@ -76,15 +79,17 @@ function bot_handle_update($u) {
     if ($pw !== '' && preg_match('~^/start(?:@\w+)?\s+(\S+)$~u', $text, $x) && hash_equals($pw, $x[1])) {
         if (!in_array($chat, $subs)) { $subs[] = $chat; store_write('subscribers', array_values($subs)); }
         tg_send($chat, 'Вы подписаны на уведомления о новых заявках. Отписаться: /stop');
+        if (price_admin($chat)) bot_menu_keyboard($chat);
     } elseif ($ap !== '' && preg_match('~^/admin(?:@\w+)?\s+(\S+)$~u', $text, $x) && hash_equals($ap, $x[1])) {
         $ad = store_read('admins', []);
         if (!in_array($chat, $ad)) { $ad[] = $chat; store_write('admins', array_values($ad)); }
         tg_send($chat, 'Вы подключены как администратор: заказы будут приходить вам.');
+        bot_menu_keyboard($chat);
     } elseif (preg_match('~^/stop(?:@\w+)?$~u', $text) && in_array($chat, $subs)) {
         store_write('subscribers', array_values(array_diff($subs, [$chat])));
         tg_send($chat, 'Вы отписаны от уведомлений.');
     } elseif (price_admin($chat)) {
-        bot_price_text($chat, $text);
+        bot_admin_text($chat, $text);
     }
 }
 function bot_poll() {
@@ -215,4 +220,74 @@ function bot_price_text($chat, $text) {
     if ($step === 'confirm') {
         tg_send($chat, 'Нажмите «Да, записать» или «Нет» под сообщением с подтверждением.');
     }
+}
+
+// ---------- Постоянное меню администратора ----------
+function bot_menu_keyboard($chat) {
+    tg_call('sendMessage', ['chat_id' => $chat, 'text' => 'Меню администратора. Кнопки ниже доступны всегда.',
+        'reply_markup' => json_encode(['keyboard' => [[['text' => '📩 Заявки'], ['text' => '💰 Цены']]],
+            'resize_keyboard' => true, 'is_persistent' => true], JSON_UNESCAPED_UNICODE)]);
+}
+function bot_admin_text($chat, $text) {
+    $t = trim(preg_replace('~^(?:📩|💰)\s*~u', '', $text));
+    if (preg_match('~^заявки$~ui', $t)) { bot_leads_list($chat, 0); return; }
+    bot_price_text($chat, $t);   // управление ценами — без изменений
+}
+
+// ---------- Раздел «Заявки» (data/leads.php через log_read) ----------
+function bot_lead_sig($r) {
+    return substr(md5((isset($r['time']) ? $r['time'] : '') . '|' . (isset($r['phone']) ? $r['phone'] : '')), 0, 6);
+}
+function bot_lead_phone($r) {
+    $raw = isset($r['phone']) ? $r['phone'] : '';
+    $d = normalize_phone($raw);
+    return phone_valid($d) ? phone_pretty($d) : $raw;
+}
+function bot_leads_list($chat, $page) {
+    $rows = log_read('leads');
+    $n = count($rows);
+    if (!$n) { tg_send($chat, 'Заявок пока нет.'); return; }
+    $per = 10; $pages = (int)ceil($n / $per);
+    if ($page < 0) $page = 0;
+    if ($page >= $pages) $page = $pages - 1;
+    $lines = ['📩 Заявки: всего ' . $n . ', стр. ' . ($page + 1) . '/' . $pages, ''];
+    $btns = [];
+    for ($i = $n - 1 - $page * $per; $i >= max(0, $n - ($page + 1) * $per); $i--) {
+        $r = $rows[$i];
+        $name = (isset($r['name']) && $r['name'] !== '') ? $r['name'] : 'Без имени';
+        $time = isset($r['time']) ? $r['time'] : '';
+        $lines[] = ($i + 1) . '. ' . $name . ' | ' . bot_lead_phone($r) . ' | ' . $time;
+        $btns[] = [['text' => ($i + 1) . '. ' . u_cut($name, 20) . ' (' . substr($time, 5, 5) . ')',
+            'callback_data' => 'lead:' . $i . ':' . bot_lead_sig($r) . ':' . $page]];
+    }
+    $nav = [];
+    if ($page > 0) $nav[] = ['text' => '⬅️ Новее', 'callback_data' => 'leads:' . ($page - 1)];
+    if ($page < $pages - 1) $nav[] = ['text' => 'Старее ➡️', 'callback_data' => 'leads:' . ($page + 1)];
+    if ($nav) $btns[] = $nav;
+    tg_btn($chat, implode("\n", $lines), $btns);
+}
+function bot_lead_view($chat, $idx, $sig, $page) {
+    $rows = log_read('leads');
+    if (!isset($rows[$idx]) || bot_lead_sig($rows[$idx]) !== $sig) {
+        tg_send($chat, 'Заявка не найдена — список обновился. Откройте «📩 Заявки» заново.');
+        return;
+    }
+    $r = $rows[$idx];
+    $t = '📩 Заявка №' . ($idx + 1) . "\n"
+        . '🕒 Время: ' . (isset($r['time']) ? $r['time'] : '') . "\n"
+        . '👤 Имя: ' . (isset($r['name']) ? $r['name'] : '') . "\n"
+        . '📞 Телефон: ' . bot_lead_phone($r) . "\n";
+    if (!empty($r['age'])) $t .= '🎂 Возраст: ' . $r['age'] . "\n";
+    if (isset($r['message']) && $r['message'] !== '') $t .= '💬 Сообщение: ' . u_cut($r['message'], 2000) . "\n";
+    if (!empty($r['ref'])) $t .= '🔗 Откуда: ' . u_cut($r['ref'], 200) . "\n";
+    $t .= '🌐 IP: ' . (isset($r['ip']) ? $r['ip'] : '') . "\n";
+    if (!empty($r['ua'])) $t .= '📱 Браузер: ' . u_cut($r['ua'], 150) . "\n";
+    if (!empty($r['suspicious'])) $t .= '⚠️ Подозрительная: ' . implode('; ', (array)$r['suspicious']) . "\n";
+    tg_btn($chat, $t, [[['text' => '⬅️ К списку', 'callback_data' => 'leads:' . $page]]]);
+}
+function bot_leads_callback($chat, $data) {
+    if ($data === 'leads') { bot_leads_list($chat, 0); return; }
+    if (strpos($data, 'leads:') === 0) { bot_leads_list($chat, (int)substr($data, 6)); return; }
+    $p = explode(':', $data);
+    if (count($p) === 4 && $p[0] === 'lead') bot_lead_view($chat, (int)$p[1], $p[2], (int)$p[3]);
 }

@@ -67,10 +67,16 @@ if (preg_match('~^/start(?:@\w+)?\s+(\S+)$~u', $text, $m) && hash_equals($passwo
         store_write('subscribers', array_values($subs));
     }
     tg_send($chat_id, 'Вы подписаны на уведомления о новых заявках. Отписаться: /stop');
+    if (in_array($chat_id, store_read('admins', []))) {
+        require_once __DIR__ . '/bot.php';
+        bot_menu_keyboard($chat_id);
+    }
 } elseif (preg_match('~^/admin(?:@\w+)?\s+(\S+)$~u', $text, $m) && (string)cfg('admin_pass', '') !== '' && hash_equals((string)cfg('admin_pass', ''), $m[1])) {
     $ad = store_read('admins', []);
     if (!in_array($chat_id, $ad)) { $ad[] = $chat_id; store_write('admins', array_values($ad)); }
     tg_send($chat_id, 'Вы подключены как администратор: заказы будут приходить вам.');
+    require_once __DIR__ . '/bot.php';
+    bot_menu_keyboard($chat_id);
 } elseif (preg_match('~^/stop(?:@\w+)?$~u', $text) && in_array($chat_id, $subs)) {
     $subs = array_values(array_diff($subs, [$chat_id]));
     store_write('subscribers', $subs);
