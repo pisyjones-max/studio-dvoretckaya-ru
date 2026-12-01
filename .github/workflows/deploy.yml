@@ -58,3 +58,7 @@ jobs:
             telegram_errors.log
             telegram_relay_config.php
             seo-domain-css-fix.patch
+            # prices.json принадлежит Telegram-боту: он пересобирает файл на хостинге.
+            # Не выгружаем и не удаляем его при деплое, чтобы push не затирал правки бота.
+            # Стартовый набор цен — в prices_seed.php (выгружается), бот сеет из него.
+            prices.json

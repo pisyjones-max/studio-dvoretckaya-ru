@@ -41,6 +41,8 @@ function field($input, $key, $max) {
 $name      = field($input, 'name', 100);
 $phone_raw = field($input, 'phone', 40);
 $message   = field($input, 'message', 1500);
+$category  = field($input, 'category', 40);   // id категории единого абонемента (необязательно)
+$tariff    = field($input, 'tariff', 40);     // id тарифа (необязательно)
 
 if ($name === '' || $phone_raw === '') respond('error', 'Имя и телефон обязательны');
 
@@ -49,6 +51,31 @@ if (!preg_match('~^[\p{L}\p{M}\s.\'’\-]{2,60}$~u', $name)) respond('error', '�
 $phone = normalize_phone($phone_raw);
 if (!phone_valid($phone)) respond('error', 'Введите корректный телефон');
 if (u_len($message) > 1000) respond('error', 'Слишком длинное сообщение');
+
+// Согласие с Правилами единого абонемента и на обработку ПД — обязательно.
+$rules_consent = !empty($input['rules_consent']) && $input['rules_consent'] !== 'false';
+$consent       = !empty($input['consent']) && $input['consent'] !== 'false';
+if (!$rules_consent) respond('error', 'Подтвердите согласие с Правилами единого абонемента');
+if (!$consent)       respond('error', 'Подтвердите согласие на обработку персональных данных');
+
+// Категория/тариф: принимаем только известные id из единого источника цен.
+$seed = is_file(__DIR__ . '/prices_seed.php') ? require __DIR__ . '/prices_seed.php' : [];
+$cat_name = ''; $tar_name = '';
+if ($category !== '' && isset($seed['categories'])) {
+    foreach ($seed['categories'] as $c) {
+        if ($c['id'] === $category) {
+            $cat_name = $c['name'] . ' ' . $c['age'];
+            if ($tariff !== '') {
+                foreach ($c['tariffs'] as $t) {
+                    if ($t['id'] === $tariff) { $tar_name = $t['name']; break; }
+                }
+            }
+            break;
+        }
+    }
+    if ($cat_name === '') { $category = ''; $tariff = ''; }   // неизвестный id — игнорируем
+    if ($tar_name === '') { $tariff = ''; }
+}
 
 // ---------- Лимиты ----------
 $now = time();
@@ -153,6 +180,7 @@ store_write('rate', $rate);
 // ---------- Сохраняем и отправляем ----------
 log_append('leads', [
     'time' => date('Y-m-d H:i:s'), 'ip' => $ip, 'ua' => $ua, 'ref' => $ref, 'age' => isset($age) ? $age : null, 'name' => $name, 'phone' => $phone_raw, 'message' => $message,
+    'category' => $category, 'tariff' => $tariff, 'rules_consent' => $rules_consent, 'consent' => $consent,
     'suspicious' => $suspicious ? $reasons : null,
 ]);
 
@@ -160,6 +188,9 @@ $text  = $suspicious ? "⚠️ ПОХОЖЕ НА СПАМ (" . implode('; ', $re
 $text .= "📩 Новая заявка с сайта\n";
 $text .= "👤 Имя: $name\n";
 $text .= "📞 Телефон: " . phone_pretty($phone) . "\n";
+if ($cat_name !== '') $text .= "🎯 Категория: $cat_name\n";
+if ($tar_name !== '') $text .= "🎫 Тариф: $tar_name\n";
+$text .= "✅ Правила единого абонемента: приняты\n";
 if ($message !== '') $text .= "💬 Сообщение: $message";
 
 $to = recipients();

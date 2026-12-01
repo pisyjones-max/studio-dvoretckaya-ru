@@ -11,6 +11,10 @@ require_once __DIR__ . '/lib.php';
 header('Content-Type: application/json; charset=utf-8');
 http_response_code(200);      // Telegram всегда должен получать 200
 
+// Единый источник цен: при первом запуске сеет prices.json новой структуры.
+require_once __DIR__ . '/bot.php';
+prices_ensure();
+
 $input = json_decode((string)file_get_contents('php://input'), true);
 if (isset($input['callback_query'])) {
     require_once __DIR__ . '/bot.php';

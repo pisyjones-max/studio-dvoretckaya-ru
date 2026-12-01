@@ -59,7 +59,7 @@ function bot_callback($cq) {
     if ($chat === null || !in_array((string)$chat, $ok, true)) return;
     if ($data === 'spam') tg_call('sendMessage', ['chat_id' => $chat, 'text' => bot_spam_list()]);
     if ($data === 'pryes' || $data === 'prno' || strpos($data, 'pr:') === 0) {
-        if (!price_admin($chat)) { tg_call('sendMessage', ['chat_id' => $chat, 'text' => 'Менять цены может только администратор.']); return; }
+        if (!price_owner($chat)) { tg_call('sendMessage', ['chat_id' => $chat, 'text' => 'Менять цены может только администратор (Ольга).']); return; }
         bot_price_callback($chat, $data);
     }
     if ($data === 'leads' || strpos($data, 'leads:') === 0 || strpos($data, 'lead:') === 0) {
@@ -93,6 +93,7 @@ function bot_handle_update($u) {
     }
 }
 function bot_poll() {
+    prices_ensure();
     $st = store_read('botstate', []);
     $r = tg_call('getUpdates', ['offset' => isset($st['offset']) ? $st['offset'] : 0, 'timeout' => 0, 'limit' => 20, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
     if (empty($r['ok']) || !isset($r['result']) || !is_array($r['result'])) return -1;
@@ -102,35 +103,81 @@ function bot_poll() {
     return count($r['result']);
 }
 
-// ---------- Цены услуг на главной (prices.json) ----------
-// Доступ — только админам из store_read('admins') (как /admin в bot_handle_update).
+// ---------- Единый абонемент: цены (prices.json) ----------
+// Канонические данные живут в data/prices.php (store 'prices'); бот пересобирает
+// prices.json на хостинге при каждом изменении. Файл prices.json исключён из
+// деплоя, поэтому push не затирает правки бота. Стартовый набор — prices_seed.php.
+// Доступ к изменению: cfg('price_owner_chat') (chat_id Ольги). Копия каждого
+// изменения уходит в cfg('price_notify_chat') (или всем получателям, если не задан).
 function prices_file() { return __DIR__ . '/prices.json'; }
-function prices_services() {
-    return [
-        'zhivopis_abonement'      => 'Живопись: абонемент',
-        'zhivopis_kurs'           => 'Живопись: курс',
-        'zhivopis_kurs_abonement' => 'Живопись: абонемент курса',
-        'zhivopis_individual'     => 'Живопись: индивидуальные',
-        'ebru_abonement'          => 'Эбру: абонемент',
-        'ebru_mk'                 => 'Эбру: мастер-класс',
-        'ebru_individual'         => 'Эбру: индивидуальные',
-        'pesok_abonement'         => 'Песок: абонемент',
-        'pesok_individual'        => 'Песок: индивидуальные',
-        'pesok_mk'                => 'Песок: мастер-классы',
-        'pesok_terapiya'          => 'Песок: терапия',
-    ];
-}
-function prices_read() {
-    $d = json_decode((string)@file_get_contents(prices_file()), true);
+function prices_seed_load() {
+    $f = __DIR__ . '/prices_seed.php';
+    $d = is_file($f) ? require $f : [];
     return is_array($d) ? $d : [];
 }
-function prices_write($data) {
-    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+function prices_publish($d) {
+    if (!isset($d['meta']) || !is_array($d['meta'])) $d['meta'] = [];
+    $d['meta']['updated'] = date('Y-m-d');
+    $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     return @file_put_contents(prices_file(), $json . "\n", LOCK_EX) !== false;
+}
+function prices_read() {
+    $d = store_read('prices', null);
+    if (!is_array($d) || empty($d['categories'])) {
+        $d = prices_seed_load();
+        if (empty($d['categories'])) return [];
+        store_write('prices', $d);
+        prices_publish($d);
+    }
+    return $d;
+}
+function prices_write($d) {
+    if (!isset($d['meta']) || !is_array($d['meta'])) $d['meta'] = [];
+    $d['meta']['updated'] = date('Y-m-d');
+    store_write('prices', $d);
+    $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    return @file_put_contents(prices_file(), $json . "\n", LOCK_EX) !== false;
+}
+// Гарантирует, что на хостинге лежит prices.json новой структуры (вызывается из
+// subscribe.php и bot_poll). Сеет из prices_seed.php при первом запуске.
+// Как только prices.json стал v2, он принадлежит боту и больше не перезаписывается
+// здесь (правки бот публикует сам через prices_write).
+function prices_ensure() {
+    $live = json_decode((string)@file_get_contents(prices_file()), true);
+    $liveV2 = is_array($live) && isset($live['meta']['version']) && (int)$live['meta']['version'] === 2;
+    $store = store_read('prices', null);
+    if (is_array($store) && !empty($store['categories'])) {
+        if (!$liveV2) prices_publish($store);
+        return;
+    }
+    if ($liveV2) { store_write('prices', $live); return; }
+    $seed = prices_seed_load();
+    if (!empty($seed['categories'])) { store_write('prices', $seed); prices_publish($seed); }
 }
 function price_admin($chat) {
     return in_array((string)$chat, array_map('strval', store_read('admins', [])), true);
 }
+function price_owner($chat) {
+    $o = cfg('price_owner_chat', '');
+    if ($o !== '' && $o !== null) return (string)$chat === (string)$o;
+    return price_admin($chat);   // пока price_owner_chat не задан — как раньше (admins)
+}
+function price_notify_copy($actor, $text) {
+    $n = cfg('price_notify_chat', '');
+    $ids = ($n !== '' && $n !== null) ? [(string)$n] : array_map('strval', recipients());
+    foreach ($ids as $id) { if ((string)$id !== (string)$actor) tg_send($id, $text); }
+}
+function price_find_cat($d, $cat) {
+    foreach ((isset($d['categories']) ? $d['categories'] : []) as $c) if ($c['id'] === $cat) return $c;
+    return null;
+}
+function price_find_tar($d, $cat, $tar) {
+    $c = price_find_cat($d, $cat);
+    if (!$c) return null;
+    foreach ($c['tariffs'] as $t) if ($t['id'] === $tar) return $t;
+    return null;
+}
+function price_per($t) { return ($t['lessons'] > 0) ? (int)round($t['price'] / $t['lessons']) : (int)$t['price']; }
 function price_state_get($chat) {
     $all = store_read('pricestate', []);
     $s = isset($all[(string)$chat]) ? $all[(string)$chat] : null;
@@ -150,48 +197,113 @@ function price_state_clear($chat) {
     store_write('pricestate', $all);
 }
 function bot_prices_menu($chat) {
-    $p = prices_read();
-    $lines = ['💰 Цены услуг на главной:', ''];
+    $d = prices_read();
+    $eff = isset($d['meta']['effective_from']) ? $d['meta']['effective_from'] : '—';
+    $lines = ['💰 Единый абонемент ' . (isset($d['meta']['academic_year']) ? $d['meta']['academic_year'] : ''),
+              'Действует с: ' . $eff, '', 'Выберите, что изменить:'];
     $btns = [];
-    foreach (prices_services() as $k => $name) {
-        $cur = isset($p[$k]) ? (int)$p[$k] : 0;
-        $lines[] = $name . ' — от ' . $cur . ' ₽';
-        $btns[] = [['text' => $name, 'callback_data' => 'pr:' . $k]];
+    foreach ($d['categories'] as $c) {
+        $btns[] = [['text' => $c['name'] . ' ' . $c['age'], 'callback_data' => 'pr:cat:' . $c['id']]];
+    }
+    $btns[] = [['text' => '👨‍👩‍👧 Семейный абонемент', 'callback_data' => 'pr:family']];
+    $btns[] = [['text' => '% Скидка за продление', 'callback_data' => 'pr:discount'], ['text' => '📅 Дата действия', 'callback_data' => 'pr:date']];
+    $btns[] = [['text' => '🔄 Пересобрать prices.json', 'callback_data' => 'pr:rebuild']];
+    tg_btn($chat, implode("\n", $lines), $btns);
+}
+function bot_price_category_menu($chat, $cat) {
+    $d = prices_read();
+    $c = price_find_cat($d, $cat);
+    if (!$c) { tg_send($chat, 'Категория не найдена. Начните заново: «Цены».'); return; }
+    $lines = ['💰 ' . $c['name'] . ' ' . $c['age'] . ' · ' . $c['duration'], ''];
+    $btns = [];
+    foreach ($c['tariffs'] as $t) {
+        $per = price_per($t);
+        $lines[] = $t['name'] . ' — ' . $t['price'] . ' ₽' . ($t['lessons'] > 1 ? ' (' . $per . ' ₽/зан)' : '');
+        $btns[] = [['text' => $t['name'] . ' — ' . $t['price'] . ' ₽', 'callback_data' => 'pr:set:' . $cat . ':' . $t['id']]];
     }
     $lines[] = '';
-    $lines[] = 'Нажмите кнопку услуги, чтобы изменить цену.';
+    $lines[] = 'Нажмите тариф, чтобы изменить цену. Цена за занятие считается автоматически.';
+    $btns[] = [['text' => '⬅️ Назад', 'callback_data' => 'pr:menu']];
     tg_btn($chat, implode("\n", $lines), $btns);
 }
 function bot_price_callback($chat, $data) {
-    $services = prices_services();
-    if ($data === 'prno') {
-        price_state_clear($chat);
-        tg_send($chat, 'Изменение цены отменено.');
+    if ($data === 'prno') { price_state_clear($chat); tg_send($chat, 'Изменение отменено.'); return; }
+    if ($data === 'pryes') { bot_price_apply($chat); return; }
+    if ($data === 'pr:menu') { price_state_clear($chat); bot_prices_menu($chat); return; }
+    if ($data === 'pr:rebuild') {
+        $d = prices_read();
+        if (prices_publish($d)) tg_send($chat, '🔄 prices.json пересобран на хостинге. Цены на сайте обновлены.');
+        else tg_send($chat, 'Не удалось записать prices.json — проверьте права на файл на хостинге.');
         return;
     }
-    if ($data === 'pryes') {
-        $s = price_state_get($chat);
-        if (!$s || (isset($s['step']) ? $s['step'] : '') !== 'confirm' || !isset($s['key'], $s['val']) || !isset($services[$s['key']])) {
-            tg_send($chat, 'Нет ожидающей цены. Начните заново: «Цены».');
-            return;
-        }
-        $p = prices_read();
-        $p[$s['key']] = (int)$s['val'];
-        if (!prices_write($p)) { tg_send($chat, 'Не удалось записать prices.json — проверьте права на файл на хостинге.'); return; }
-        price_state_clear($chat);
-        tg_send($chat, '✅ ' . $services[$s['key']] . ': теперь от ' . (int)$s['val'] . ' ₽. Цена на сайте обновлена.');
+    if (strpos($data, 'pr:cat:') === 0) { price_state_clear($chat); bot_price_category_menu($chat, substr($data, 7)); return; }
+    if (strpos($data, 'pr:set:') === 0) {
+        $p = explode(':', substr($data, 7));
+        if (count($p) !== 2) return;
+        $d = prices_read(); $t = price_find_tar($d, $p[0], $p[1]);
+        if (!$t) return;
+        price_state_set($chat, ['step' => 'input', 'kind' => 'tariff', 'cat' => $p[0], 'tar' => $p[1]]);
+        tg_send($chat, $t['name'] . ' (' . price_find_cat($d, $p[0])['name'] . ")\nТекущая цена: " . $t['price'] . " ₽\nВведите новую цену цифрами (например, 4400). Отмена — «Отмена».");
         return;
     }
-    $key = substr($data, 3);
-    if (!isset($services[$key])) return;
-    $p = prices_read();
-    $cur = isset($p[$key]) ? (int)$p[$key] : 0;
-    price_state_set($chat, ['step' => 'input', 'key' => $key]);
-    tg_send($chat, $services[$key] . "\nТекущая цена: от $cur ₽\nВведите новую цену цифрами (например, 3500). Отмена — «Отмена».");
+    if ($data === 'pr:family') {
+        $d = prices_read(); $cur = isset($d['family']['price']) ? (int)$d['family']['price'] : 0;
+        price_state_set($chat, ['step' => 'input', 'kind' => 'family']);
+        tg_send($chat, "👨‍👩‍👧 Семейный абонемент\nТекущая цена: $cur ₽\nВведите новую цену цифрами. Отмена — «Отмена».");
+        return;
+    }
+    if ($data === 'pr:discount') {
+        $d = prices_read(); $cur = isset($d['discount']['percent']) ? (int)$d['discount']['percent'] : 0;
+        price_state_set($chat, ['step' => 'input', 'kind' => 'discount']);
+        tg_send($chat, "% Скидка за продление\nТекущий процент: $cur%\nВведите новый процент (0–100). Отмена — «Отмена».");
+        return;
+    }
+    if ($data === 'pr:date') {
+        $d = prices_read(); $cur = isset($d['meta']['effective_from']) ? $d['meta']['effective_from'] : '—';
+        price_state_set($chat, ['step' => 'input', 'kind' => 'date']);
+        tg_send($chat, "📅 Дата действия новых цен\nСейчас: $cur\nВведите дату в формате ГГГГ-ММ-ДД (например, 2027-01-01). Отмена — «Отмена».");
+        return;
+    }
+}
+function bot_price_apply($chat) {
+    $s = price_state_get($chat);
+    if (!$s || (isset($s['step']) ? $s['step'] : '') !== 'confirm' || !isset($s['kind'], $s['val'])) {
+        tg_send($chat, 'Нет ожидающего изменения. Начните заново: «Цены».');
+        return;
+    }
+    $d = prices_read();
+    $kind = $s['kind']; $val = $s['val'];
+    $label = ''; $old = ''; $new = ''; $extra = '';
+    if ($kind === 'tariff') {
+        $c = price_find_cat($d, $s['cat']); $t = price_find_tar($d, $s['cat'], $s['tar']);
+        if (!$c || !$t) { tg_send($chat, 'Тариф не найден. Начните заново: «Цены».'); price_state_clear($chat); return; }
+        $label = $c['name'] . ' · ' . $t['name'];
+        $old = (string)$t['price']; $new = (string)$val;
+        foreach ($d['categories'] as &$cc) { if ($cc['id'] === $s['cat']) { foreach ($cc['tariffs'] as &$tt) { if ($tt['id'] === $s['tar']) { $tt['price'] = (int)$val; } } } } unset($cc, $tt);
+        $extra = 'Цена за занятие: ' . price_per(['price' => (int)$val, 'lessons' => $t['lessons']]) . ' ₽';
+    } elseif ($kind === 'family') {
+        $label = 'Семейный абонемент';
+        $old = (string)(isset($d['family']['price']) ? $d['family']['price'] : 0); $new = (string)$val;
+        $d['family']['price'] = (int)$val;
+    } elseif ($kind === 'discount') {
+        $label = 'Скидка за продление';
+        $old = (isset($d['discount']['percent']) ? $d['discount']['percent'] : 0) . '%'; $new = $val . '%';
+        $d['discount']['percent'] = (int)$val;
+    } elseif ($kind === 'date') {
+        $label = 'Дата действия цен';
+        $old = isset($d['meta']['effective_from']) ? $d['meta']['effective_from'] : '—'; $new = $val;
+        $d['meta']['effective_from'] = $val;
+    } else { tg_send($chat, 'Неизвестный тип изменения.'); price_state_clear($chat); return; }
+
+    if (!prices_write($d)) { tg_send($chat, 'Не удалось записать prices.json — проверьте права на файл на хостинге.'); return; }
+    price_state_clear($chat);
+    $msg = "✅ $label\nБыло: $old → Стало: $new" . ($extra ? "\n$extra" : '') . "\nЦена на сайте обновлена (действует с " . (isset($d['meta']['effective_from']) ? $d['meta']['effective_from'] : '—') . ").";
+    tg_send($chat, $msg);
+    price_notify_copy($chat, "🔔 Изменение цен на сайте\n" . $msg);
 }
 function bot_price_text($chat, $text) {
     if (preg_match('~^(?:/cancel|отмена)$~ui', $text)) {
-        if (price_state_get($chat)) { price_state_clear($chat); tg_send($chat, 'Изменение цены отменено.'); }
+        if (price_state_get($chat)) { price_state_clear($chat); tg_send($chat, 'Изменение отменено.'); }
         return;
     }
     if (preg_match('~^(?:цены|/ceny|/prices)(?:@\w+)?$~ui', $text)) {
@@ -202,23 +314,54 @@ function bot_price_text($chat, $text) {
     $s = price_state_get($chat);
     if (!$s) return;   // прочие сообщения админа — молча, как раньше
     $step = isset($s['step']) ? $s['step'] : '';
-    if ($step === 'input') {
+    if ($step === 'confirm') { tg_send($chat, 'Нажмите «Да, записать» или «Нет» под сообщением с подтверждением.'); return; }
+    if ($step !== 'input') return;
+    $kind = isset($s['kind']) ? $s['kind'] : '';
+    $d = prices_read();
+
+    if ($kind === 'tariff' || $kind === 'family') {
         if (!preg_match('~^\d{1,7}$~', $text) || (int)$text <= 0) {
-            tg_send($chat, 'Нужно ввести только цифры, например 3500. Отмена — «Отмена».');
+            tg_send($chat, 'Нужно ввести только цифры, например 4400. Отмена — «Отмена».');
             return;
         }
         $val = (int)$text;
-        $services = prices_services();
-        $p = prices_read();
-        $cur = isset($p[$s['key']]) ? (int)$p[$s['key']] : 0;
-        price_state_set($chat, ['step' => 'confirm', 'key' => $s['key'], 'val' => $val]);
-        tg_btn($chat, $services[$s['key']] . "\nБыло: от $cur ₽\nСтанет: от $val ₽\n\nЗаписать новую цену?", [
+        if ($kind === 'tariff') {
+            $t = price_find_tar($d, $s['cat'], $s['tar']); $c = price_find_cat($d, $s['cat']);
+            if (!$t || !$c) { price_state_clear($chat); tg_send($chat, 'Тариф не найден. Начните заново: «Цены».'); return; }
+            $label = $c['name'] . ' · ' . $t['name']; $cur = (string)$t['price'];
+            $extra = "\nЦена за занятие станет: " . price_per(['price' => $val, 'lessons' => $t['lessons']]) . ' ₽';
+        } else {
+            $label = 'Семейный абонемент'; $cur = (string)(isset($d['family']['price']) ? $d['family']['price'] : 0); $extra = '';
+        }
+        price_state_set($chat, ['step' => 'confirm', 'kind' => $kind, 'cat' => isset($s['cat']) ? $s['cat'] : '', 'tar' => isset($s['tar']) ? $s['tar'] : '', 'val' => $val]);
+        tg_btn($chat, $label . "\nБыло: $cur ₽\nСтанет: $val ₽" . $extra . "\n\nЗаписать?", [
             [['text' => '✅ Да, записать', 'callback_data' => 'pryes'], ['text' => '✖ Нет', 'callback_data' => 'prno']],
         ]);
         return;
     }
-    if ($step === 'confirm') {
-        tg_send($chat, 'Нажмите «Да, записать» или «Нет» под сообщением с подтверждением.');
+    if ($kind === 'discount') {
+        if (!preg_match('~^\d{1,3}$~', $text) || (int)$text > 100) {
+            tg_send($chat, 'Введите процент от 0 до 100, например 5. Отмена — «Отмена».');
+            return;
+        }
+        $val = (int)$text; $cur = isset($d['discount']['percent']) ? (int)$d['discount']['percent'] : 0;
+        price_state_set($chat, ['step' => 'confirm', 'kind' => 'discount', 'val' => $val]);
+        tg_btn($chat, "Скидка за продление\nБыло: $cur%\nСтанет: $val%\n\nЗаписать?", [
+            [['text' => '✅ Да, записать', 'callback_data' => 'pryes'], ['text' => '✖ Нет', 'callback_data' => 'prno']],
+        ]);
+        return;
+    }
+    if ($kind === 'date') {
+        if (!preg_match('~^(\d{4})-(\d{2})-(\d{2})$~', $text, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+            tg_send($chat, 'Введите корректную дату в формате ГГГГ-ММ-ДД, например 2027-01-01. Отмена — «Отмена».');
+            return;
+        }
+        $cur = isset($d['meta']['effective_from']) ? $d['meta']['effective_from'] : '—';
+        price_state_set($chat, ['step' => 'confirm', 'kind' => 'date', 'val' => $text]);
+        tg_btn($chat, "Дата действия цен\nБыло: $cur\nСтанет: $text\n\nЗаписать?", [
+            [['text' => '✅ Да, записать', 'callback_data' => 'pryes'], ['text' => '✖ Нет', 'callback_data' => 'prno']],
+        ]);
+        return;
     }
 }
 
@@ -231,7 +374,10 @@ function bot_menu_keyboard($chat) {
 function bot_admin_text($chat, $text) {
     $t = trim(preg_replace('~^(?:📩|💰)\s*~u', '', $text));
     if (preg_match('~^заявки$~ui', $t)) { bot_leads_list($chat, 0); return; }
-    bot_price_text($chat, $t);   // управление ценами — без изменений
+    if (price_owner($chat)) { bot_price_text($chat, $t); return; }
+    if (preg_match('~^(?:цены|/ceny|/prices)(?:@\w+)?$~ui', $t)) {
+        tg_send($chat, 'Менять цены может только администратор (Ольга).');
+    }
 }
 
 // ---------- Раздел «Заявки» (data/leads.php через log_read) ----------
@@ -242,6 +388,20 @@ function bot_lead_phone($r) {
     $raw = isset($r['phone']) ? $r['phone'] : '';
     $d = normalize_phone($raw);
     return phone_valid($d) ? phone_pretty($d) : $raw;
+}
+function bot_lead_category($r) {
+    $cat = isset($r['category']) ? $r['category'] : '';
+    $tar = isset($r['tariff']) ? $r['tariff'] : '';
+    if ($cat === '') return '';
+    $seed = prices_seed_load();
+    $cn = $cat; $tn = $tar;
+    foreach ((isset($seed['categories']) ? $seed['categories'] : []) as $c) {
+        if ($c['id'] === $cat) { $cn = $c['name'] . ' ' . $c['age'];
+            foreach ($c['tariffs'] as $t) if ($t['id'] === $tar) { $tn = $t['name']; break; }
+            break;
+        }
+    }
+    return $cn . ($tar !== '' ? ' · ' . $tn : '');
 }
 function bot_leads_list($chat, $page) {
     $rows = log_read('leads');
@@ -277,6 +437,9 @@ function bot_lead_view($chat, $idx, $sig, $page) {
         . '🕒 Время: ' . (isset($r['time']) ? $r['time'] : '') . "\n"
         . '👤 Имя: ' . (isset($r['name']) ? $r['name'] : '') . "\n"
         . '📞 Телефон: ' . bot_lead_phone($r) . "\n";
+    $cat = bot_lead_category($r);
+    if ($cat !== '') $t .= '🎯 Категория/тариф: ' . $cat . "\n";
+    if (!empty($r['rules_consent'])) $t .= "✅ Правила единого абонемента: приняты\n";
     if (!empty($r['age'])) $t .= '🎂 Возраст: ' . $r['age'] . "\n";
     if (isset($r['message']) && $r['message'] !== '') $t .= '💬 Сообщение: ' . u_cut($r['message'], 2000) . "\n";
     if (!empty($r['ref'])) $t .= '🔗 Откуда: ' . u_cut($r['ref'], 200) . "\n";
