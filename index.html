@@ -616,7 +616,7 @@ body.menu-open{overflow:hidden}
                         <source src="img/studio-olga-dvoreckaya.mp4" type="video/mp4">
                         Ваш браузер не поддерживает видео.
                     </video>
-                    <div class="absolute w-full h-full rounded-full border-4 border-dashed border-[#E0D0C6] animate-pulse-slow"></div>
+                    <div class="hero-winter-ring" aria-hidden="true"></div>
                 </div>
             </div>
         </div>
@@ -708,6 +708,7 @@ body.menu-open{overflow:hidden}
       <p class="ev-note">Раменское, Северное шоссе, 4, офис 22. Место закрепляется после полной оплаты билета.</p>
     </div>
   </div>
+  <svg class="ny-drift" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,38 C220,64 460,14 720,32 C980,50 1220,16 1440,36 L1440,70 L0,70 Z" fill="#ffffff" opacity="0.85"/></svg>
   <style>
   .ev-clip{display:flex;gap:.9rem;align-items:center;margin-top:1.1rem;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
   .ev-clip.in{opacity:1;transform:none}
@@ -2308,6 +2309,46 @@ addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd)}
       var cs=document.getElementById('category'); if(cs) cs.dispatchEvent(new Event('change'));
     })
     .catch(function(){});
+})();
+</script>
+<style id="ny-decor">
+#hero{position:relative;overflow:hidden}
+#hero::before{content:"";position:absolute;top:-80px;right:-60px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,222,.6),rgba(255,246,222,0) 70%);pointer-events:none;z-index:0}
+#hero>div{position:relative;z-index:1}
+#hero-media-container{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 55px rgba(194,130,143,.30),0 18px 45px rgba(165,106,117,.22)}
+.hero-winter-ring{position:absolute;inset:0;border-radius:9999px;border:2px solid rgba(255,255,255,.6);box-shadow:inset 0 0 35px rgba(255,255,255,.4);pointer-events:none}
+#event{position:relative}
+.ny-drift{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:48px;pointer-events:none;z-index:2;display:block}
+.ev-wrap{position:relative}
+.ev-wrap::before,.ev-wrap::after{content:"\2744";position:absolute;color:rgba(194,130,143,.4);pointer-events:none;z-index:3;line-height:1}
+.ev-wrap::before{top:12px;left:16px;font-size:1.5rem}
+.ev-wrap::after{bottom:12px;right:18px;font-size:1.1rem}
+#ny-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion:reduce){#ny-snow{display:none}}
+</style>
+<canvas id="ny-snow" aria-hidden="true"></canvas>
+<script>
+/* Лёгкий новогодний снег: без библиотек, пауза при скрытой вкладке, отключение при reduced-motion. */
+(function(){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c=document.getElementById('ny-snow'); if(!c||!c.getContext) return;
+  var ctx=c.getContext('2d'),w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,1.5),flakes=[],run=true,raf=0;
+  function resize(){
+    w=c.clientWidth; h=c.clientHeight; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.round(Math.min(50,Math.max(18,w/28))); flakes=[];
+    for(var i=0;i<n;i++) flakes.push({x:Math.random()*w,y:Math.random()*h,r:0.8+Math.random()*2.2,s:0.3+Math.random()*0.7,a:Math.random()*6.283,o:0.35+Math.random()*0.45});
+  }
+  function tick(){
+    if(!run) return;
+    ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff';
+    for(var i=0;i<flakes.length;i++){ var f=flakes[i]; f.y+=f.s; f.a+=0.01; f.x+=Math.sin(f.a)*0.3;
+      if(f.y>h+4){f.y=-4;f.x=Math.random()*w;} if(f.x>w+4)f.x=-4; if(f.x<-4)f.x=w+4;
+      ctx.globalAlpha=f.o; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill(); }
+    ctx.globalAlpha=1; raf=requestAnimationFrame(tick);
+  }
+  resize(); window.addEventListener('resize',resize);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden){run=false;cancelAnimationFrame(raf);} else if(!run){run=true;raf=requestAnimationFrame(tick);} });
+  raf=requestAnimationFrame(tick);
 })();
 </script>
 <a id="hubbtn" href="/hub/" rel="nofollow">Хаб</a>
