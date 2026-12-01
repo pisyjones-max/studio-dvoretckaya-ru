@@ -159,13 +159,13 @@ function price_admin($chat) {
 }
 function price_owner($chat) {
     $o = cfg('price_owner_chat', '');
-    if ($o !== '' && $o !== null) return (string)$chat === (string)$o;
-    return price_admin($chat);   // пока price_owner_chat не задан — как раньше (admins)
+    if ($o === '' || $o === null) $o = '1383747941'; // владелец по умолчанию (chat_id Ольги, задан 2026-12-01); config.php переопределяет
+    return (string)$chat === (string)$o;
 }
 function price_notify_copy($actor, $text) {
     $n = cfg('price_notify_chat', '');
-    $ids = ($n !== '' && $n !== null) ? [(string)$n] : array_map('strval', recipients());
-    foreach ($ids as $id) { if ((string)$id !== (string)$actor) tg_send($id, $text); }
+    if ($n === '' || $n === null) $n = '1383747941'; // копия владельцу по умолчанию (задан 2026-12-01); config.php переопределяет
+    foreach ([(string)$n] as $id) { if ((string)$id !== (string)$actor) tg_send($id, $text); }
 }
 function price_find_cat($d, $cat) {
     foreach ((isset($d['categories']) ? $d['categories'] : []) as $c) if ($c['id'] === $cat) return $c;
