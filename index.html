@@ -695,43 +695,68 @@ body.menu-open{overflow:hidden}
       <div class="ev-timer" id="ev-timer"></div>
       <div class="ev-btns">
         <a class="ev-b1" href="#contact">Записаться</a>
+        <a class="ev-b2" href="/news/415/">Подробнее</a>
         <a class="ev-b2" href="tel:+79264281144">Позвонить +7 926 428-11-44</a>
+      </div>
+      <div class="ev-clip" id="evc">
+        <div class="ev-clip-thumb" id="ev-open" role="button" tabindex="0" aria-label="Смотреть видео-приглашение со звуком">
+          <video id="evv" data-src="img/skazka.mp4" poster="img/skazka-poster.jpg" muted loop playsinline preload="none"></video>
+          <span class="ev-clip-play" aria-hidden="true">▶</span>
+        </div>
+        <div class="ev-clip-cap"><b>Видео-приглашение</b><span>Песочная сказка оживает на экране. Нажмите, чтобы посмотреть со звуком.</span></div>
       </div>
       <p class="ev-note">Раменское, Северное шоссе, 4, офис 22. Место закрепляется после полной оплаты билета.</p>
     </div>
   </div>
-  <div class="ev-clip" id="evc">
-    <video id="evv" data-src="img/skazka.mp4" poster="img/skazka-poster.jpg" muted loop playsinline preload="none"></video>
-    <button id="evp" type="button">▶ Со звуком</button>
-    <div id="evb" hidden>
-      <button id="evm" type="button" aria-label="Звук">🔊</button>
-      <button id="evs" type="button" aria-label="Пауза">⏸</button>
+  <style>
+  .ev-clip{display:flex;gap:.9rem;align-items:center;margin-top:1.1rem;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
+  .ev-clip.in{opacity:1;transform:none}
+  .ev-clip-thumb{position:relative;width:84px;flex-shrink:0;aspect-ratio:9/16;border-radius:.7rem;overflow:hidden;cursor:pointer;background:#000;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+  .ev-clip-thumb video{display:block;width:100%;height:100%;object-fit:cover}
+  .ev-clip-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#A56A75;display:flex;align-items:center;justify-content:center;font-size:13px;pointer-events:none}
+  .ev-clip-cap{font-size:.85rem;color:#555;line-height:1.4}
+  .ev-clip-cap b{display:block;color:var(--secondary-color);font-size:.95rem;margin-bottom:.15rem}
+  .ev-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem}
+  .ev-modal[hidden]{display:none}
+  .ev-modal-back{position:absolute;inset:0;background:rgba(0,0,0,.8)}
+  .ev-modal-box{position:relative;z-index:1;height:min(80vh,720px);aspect-ratio:9/16;max-width:92vw;background:#000;border-radius:1rem;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .ev-modal-box video{display:block;width:100%;height:100%;object-fit:contain}
+  .ev-modal-x{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#222;font-size:16px;cursor:pointer}
+  @media (prefers-reduced-motion:reduce){.ev-clip{opacity:1;transform:none;transition:none}}
+  </style>
+  <div class="ev-modal" id="ev-modal" hidden role="dialog" aria-modal="true" aria-label="Видео-приглашение «Ёлка, Кот и Новый год»">
+    <div class="ev-modal-back" data-close></div>
+    <div class="ev-modal-box">
+      <button class="ev-modal-x" type="button" data-close aria-label="Закрыть видео">✕</button>
+      <video id="evmv" data-src="img/skazka.mp4" poster="img/skazka-poster.jpg" controls playsinline preload="none"></video>
     </div>
   </div>
-  <style>
-  .ev-clip{position:relative;max-width:300px;margin:1.5rem auto 0;border-radius:1rem;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.15);background:#000}
-  .ev-clip video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;cursor:pointer}
-  .ev-clip [hidden]{display:none!important}
-  #evp{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:10px 18px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#222;font:600 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-  #evb{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
-  #evb button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:18px;cursor:pointer}
-  </style>
   <script>
-  (function(){var v=document.getElementById('evv'),b=document.getElementById('evp'),bar=document.getElementById('evb'),m=document.getElementById('evm'),s=document.getElementById('evs');if(!v||!b)return;
-  var show=false;
-  function src(){if(!v.src)v.src=v.dataset.src}
-  function ui(){b.hidden=show;bar.hidden=!show;m.textContent=v.muted?'🔇':'🔊';s.textContent=v.paused?'▶':'⏸'}
-  function anim(){show=false;v.muted=true;src();var p=v.play();if(p&&p.catch)p.catch(function(){});ui()}
-  function full(){show=true;src();v.currentTime=0;v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;ui()});ui()}
-  function stop(){v.pause();show=false;v.muted=true;ui()}
-  b.onclick=full;
-  v.onclick=function(){if(!show)full();else{if(v.paused)v.play();else v.pause();ui()}};
-  m.onclick=function(){v.muted=!v.muted;ui()};
-  s.onclick=function(){if(v.paused)v.play();else v.pause();ui()};
-  v.onplay=v.onpause=ui;
-  if('IntersectionObserver' in window)new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting)anim();else if(v.src)stop()})},{threshold:.5}).observe(v);
-  document.addEventListener('visibilitychange',function(){if(document.hidden&&v.src)stop()});
-  ui();
+  (function(){
+    var clip=document.getElementById('evc'),v=document.getElementById('evv'),open=document.getElementById('ev-open');
+    var modal=document.getElementById('ev-modal'),mv=document.getElementById('evmv');
+    if(!clip||!v||!open||!modal||!mv)return;
+    setTimeout(function(){clip.classList.add('in');},1200);
+    function src(){if(!v.src)v.src=v.dataset.src;}
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){es.forEach(function(x){
+        if(x.isIntersecting){src();v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+        else if(v.src){v.pause();}
+      });},{threshold:.4}).observe(v);
+    }
+    document.addEventListener('visibilitychange',function(){if(document.hidden&&v.src)v.pause();});
+    function openModal(){
+      modal.hidden=false;document.body.style.overflow='hidden';
+      if(!mv.src)mv.src=mv.dataset.src;
+      mv.muted=false;mv.currentTime=0;var p=mv.play();if(p&&p.catch)p.catch(function(){mv.muted=true;});
+      if(v.src)v.pause();
+      var x=modal.querySelector('.ev-modal-x');if(x)x.focus();
+    }
+    function closeModal(){modal.hidden=true;document.body.style.overflow='';mv.pause();open.focus();}
+    open.addEventListener('click',openModal);
+    open.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal();}});
+    modal.querySelectorAll('[data-close]').forEach(function(el){el.addEventListener('click',closeModal);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeModal();});
   })();
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Ёлка, Кот и Новый год — новогодняя песочная сказка","startDate":"2026-12-13T17:00:00+03:00","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Творческая Студия Ольги Дворецкой","address":{"@type":"PostalAddress","streetAddress":"Северное шоссе, 4, офис 22","addressLocality":"Раменское","addressCountry":"RU"}},"image":["https://studio.dvoretckaya.ru/img/afisha.jpg"],"description":"Песочное шоу, мастер-класс на световых столах, фотосъёмка и подарки. Для детей от 3 лет и взрослых. 20 мест.","performer":{"@type":"Person","name":"Марина Сагулина"},"offers":{"@type":"Offer","price":"2700","priceCurrency":"RUB","availability":"https://schema.org/InStock","url":"https://studio.dvoretckaya.ru/#event","validThrough":"2026-11-25T23:59:59+03:00"}}</script>
