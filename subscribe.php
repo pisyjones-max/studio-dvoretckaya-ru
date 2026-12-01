@@ -75,6 +75,11 @@ if (preg_match('~^/start(?:@\w+)?\s+(\S+)$~u', $text, $m) && hash_equals($passwo
     $subs = array_values(array_diff($subs, [$chat_id]));
     store_write('subscribers', $subs);
     tg_send($chat_id, 'Вы отписаны от уведомлений.');
+} elseif (in_array($chat_id, store_read('admins', []))) {
+    // Тексты админов («Цены», ввод новой цены) — в бота.
+    // /start, /admin, /stop и callback_query обработаны выше и сюда не попадают.
+    require_once __DIR__ . '/bot.php';
+    bot_handle_update($input);
 }
 // всё остальное — молча игнорируем
 
