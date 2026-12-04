@@ -13,7 +13,7 @@
     <meta content="https://studio.dvoretckaya.ru/napravleniya/ebru/" property="og:url"/>
     <meta content="Эбру в Раменском — рисование на воде для детей и взрослых | Студия Ольги Дворецкой" property="og:title"/>
     <meta content="Занятия эбру в Раменском: рисование на воде для детей от 4 лет, подростков и взрослых. Мини-группы 4–6 человек, все материалы предоставляет студия." property="og:description"/>
-    <meta content="https://studio.dvoretckaya.ru/img/og-image.jpg" property="og:image"/>
+    <meta content="https://studio.dvoretckaya.ru/img/og-ebru.jpg" property="og:image"/>
     <link href="../img/favicon.png" rel="icon" type="image/png"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -86,7 +86,7 @@ body{background:#fffaf8}main{overflow:clip}
 .c{box-shadow:0 14px 32px #a56a751f;position:relative;border:0;transition:transform .3s}.c:hover{transform:translateY(-6px)}
 .g .c:before{content:"";display:block;width:62px;height:62px;margin:0 auto .8rem;border-radius:46% 54% 60% 40%;background:conic-gradient(#e58fa0,#f3c96b,#7fc3d8,#a99ad6,#e58fa0);animation:spin 18s linear infinite}
 .tray{max-width:640px;margin:0 auto;padding:14px;border-radius:28px;background:linear-gradient(145deg,#8a5a44,#b98566);box-shadow:0 24px 50px #5a372840}
-#ebru{display:block;width:100%;aspect-ratio:4/3;border-radius:18px;cursor:crosshair;touch-action:pan-y;background:#17364a}
+#ebru{display:block;width:100%;aspect-ratio:4/3;border-radius:18px;cursor:crosshair;touch-action:none;background:#17364a}
 .pal{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
 .pal button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 10px #0002;cursor:pointer}
 .pal button[aria-pressed=true]{outline:3px solid #8e4f66;outline-offset:2px}
@@ -96,6 +96,10 @@ body{background:#fffaf8}main{overflow:clip}
 @media(max-width:767px){.tree{width:82px;opacity:.9}.fl{width:56px}.final{padding-bottom:10rem}.art-hero{padding-top:3.5rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
 footer{margin-top:0!important}.side.fl{position:absolute;width:150px;opacity:.28;z-index:1}@media(max-width:767px){.side.fl{width:80px;opacity:.18}}
+.tools{margin:0 0 .6rem}.tray{margin-top:.6rem}
+.sheet{position:fixed;inset:0;z-index:100;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;color:#fff;text-align:center}
+.sheet img{max-width:min(92vw,640px);max-height:68vh;background:#fff;border-radius:8px}
+.sheet a,.sheet button{background:#fff;color:#8e4f66;border-radius:999px;padding:.7rem 1.4rem;font-weight:700}
 </style>
 </head>
 <body class="bg-gray-50 text-gray-800">
@@ -124,8 +128,10 @@ footer{margin-top:0!important}.side.fl{position:absolute;width:150px;opacity:.28
   <p>Эбру — это техника рисования на поверхности воды. Воду делают густой с помощью специального загустителя, поэтому краски не тонут и не смешиваются в одно пятно, а расплываются по поверхности. Мастер наносит капли кистью, ведёт по ним тонким инструментом и получает узоры, цветы и причудливые разводы.</p>
   <p>Готовый рисунок переносят на бумагу: лист аккуратно кладут на воду и снимают вместе с изображением. Повторить такую работу в точности невозможно.</p>
 </div></div>
-<div class="band tint"><div class="w s up"><h2>Попробуйте эбру прямо здесь</h2><div class="brush"><svg viewBox="0 0 220 60" aria-hidden="true"><path class="ln" d="M4,44 C40,8 70,58 108,32" fill="none" stroke="#7fc3d8" stroke-width="9" stroke-linecap="round" pathLength="1"/><path d="M104,32 q14,-14 30,-8 l-4,16 q-14,6 -26,-8Z" fill="#c2828f"/><rect x="130" y="23" width="20" height="18" rx="2" fill="#c9c4c0" transform="rotate(6 140 32)"/><path d="M149,26 L216,37 q4,5 -2,8 L148,43Z" fill="#a5724f"/></svg></div>
-<p style="text-align:center">Нажимайте на воду, чтобы капнуть краску. Проведите по ней, как иглой, и появится узор.</p>
+<div class="band tint" id="play" style="scroll-margin-top:70px"><div class="w s up"><h2>Попробуйте эбру прямо здесь</h2><div class="brush"><svg viewBox="0 0 220 60" aria-hidden="true"><path class="ln" d="M4,44 C40,8 70,58 108,32" fill="none" stroke="#7fc3d8" stroke-width="9" stroke-linecap="round" pathLength="1"/><path d="M104,32 q14,-14 30,-8 l-4,16 q-14,6 -26,-8Z" fill="#c2828f"/><rect x="130" y="23" width="20" height="18" rx="2" fill="#c9c4c0" transform="rotate(6 140 32)"/><path d="M149,26 L216,37 q4,5 -2,8 L148,43Z" fill="#a5724f"/></svg></div>
+<p style="text-align:center">Выберите инструмент и цвет, а потом коснитесь воды.</p>
+<div class="pal tools" id="tools"></div>
+<p id="hint" aria-live="polite" style="text-align:center;font-size:.9rem;color:#8e4f66"></p>
 <div class="tray"><canvas id="ebru" width="800" height="600" aria-label="Интерактивная игра: нарисуйте узор эбру"></canvas></div>
 <div class="pal" id="pal"></div>
 <p style="text-align:center;margin-top:1.2rem">А на занятии всё это по-настоящему: вода, краски и ваш рисунок на бумаге.</p></div></div><div class="band "><span class="side fl" style="left:-45px;bottom:20px"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,50 C30,30 38,4 50,8 C62,4 70,30 50,50Z" transform="rotate(0 50 50)" fill="#e58fa0" opacity=".78"/><path d="M50,50 C30,30 38,4 50,8 C62,4 70,30 50,50Z" transform="rotate(60 50 50)" fill="#a99ad6" opacity=".78"/><path d="M50,50 C30,30 38,4 50,8 C62,4 70,30 50,50Z" transform="rotate(120 50 50)" fill="#e58fa0" opacity=".78"/><path d="M50,50 C30,30 38,4 50,8 C62,4 70,30 50,50Z" transform="rotate(180 50 50)" fill="#a99ad6" opacity=".78"/><path d="M50,50 C30,30 38,4 50,8 C62,4 70,30 50,50Z" transform="rotate(240 50 50)" fill="#e58fa0" opacity=".78"/><path d="M50,50 C30,30 38,4 50,8 C62,4 70,30 50,50Z" transform="rotate(300 50 50)" fill="#a99ad6" opacity=".78"/><circle cx="50" cy="50" r="8" fill="#f3c96b"/></svg></span><div class="w s up">
@@ -246,15 +252,27 @@ function demo(){drops=[];var n=0,seed=5;function rnd(){seed=(seed*16807)%2147483
  for(var m=0;m<6;m++)drop(400,300,52-m*3,cols[[3,0,1,3,2,5][m]]);
  for(var p=0;p<8;p++){var t=p/8*6.2832;line(400+Math.cos(t)*135,300+Math.sin(t)*135,400+Math.cos(t)*30,300+Math.sin(t)*30)}draw()}
 function pos(e){var b=c.getBoundingClientRect();return[(e.clientX-b.left)*800/b.width,(e.clientY-b.top)*600/b.height]}
-var last=null,moved=false;
-c.addEventListener('pointerdown',function(e){last=pos(e);moved=false;if(e.pointerType==='mouse')c.setPointerCapture(e.pointerId)});
-c.addEventListener('pointermove',function(e){if(!last)return;var p=pos(e);if(Math.hypot(p[0]-last[0],p[1]-last[1])>6){moved=true;comb(last[0],last[1],p[0],p[1]);last=p;draw()}});
-c.addEventListener('pointerup',function(){if(last&&!moved){drop(last[0],last[1],46,cols[cur]);cur=(cur+1)%6;mark();draw()}last=null});
+var last=null,moved=false,tool='drop',hist=[];
+function keep(){hist.push(JSON.stringify(drops));if(hist.length>15)hist.shift()}
+function refine(){drops.forEach(function(d){var q=[];for(var i=0;i<d.p.length;i++){var a=d.p[i],b=d.p[(i+1)%d.p.length];q.push(a);if(q.length<1200&&d.p.length<1200&&Math.hypot(b[0]-a[0],b[1]-a[1])>9)q.push([(a[0]+b[0])/2,(a[1]+b[1])/2])}d.p=q})}
+function swirl(cx,cy){for(var n=0;n<6;n++){drops.forEach(function(d){d.p.forEach(function(p){var dx=p[0]-cx,dy=p[1]-cy,r=Math.hypot(dx,dy),t=.32*Math.exp(-r/110),C=Math.cos(t),S=Math.sin(t);p[0]=cx+dx*C-dy*S;p[1]=cy+dx*S+dy*C})});refine()}}
+function rake(a,p){var L=Math.hypot(p[0]-a[0],p[1]-a[1])||1,nx=-(p[1]-a[1])/L,ny=(p[0]-a[0])/L;for(var k=-3;k<=3;k++){var o=k*75;comb(a[0]+nx*o,a[1]+ny*o,p[0]+nx*o,p[1]+ny*o)}}
+c.addEventListener('pointerdown',function(e){keep();last=pos(e);moved=false;c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',function(e){if(!last||tool==='swirl')return;var p=pos(e);if(Math.hypot(p[0]-last[0],p[1]-last[1])>8){moved=true;(tool==='rake'?rake:function(a,q){comb(a[0],a[1],q[0],q[1])})(last,p);last=p;draw()}});
+c.addEventListener('pointerup',function(){if(last&&!moved){if(tool==='drop'){drop(last[0],last[1],46,cols[cur]);cur=(cur+1)%6;mark();draw()}else if(tool==='swirl'){swirl(last[0],last[1]);draw()}else hist.pop()}last=null});
 c.addEventListener('pointercancel',function(){last=null});
+var tl=document.getElementById('tools'),hint=document.getElementById('hint');
+function btn(box,text,fn){var b=document.createElement('button');b.type='button';b.className='t';b.textContent=text;b.onclick=fn;box.appendChild(b);return b}
+var TOOLS=[['drop','💧 Капля','Нажмите на воду, чтобы капнуть. Проведите, чтобы потянуть краску.'],['needle','🪡 Игла','Ведите по воде и вытягивайте лепестки и завитки.'],['rake','🪮 Гребень','Проведите через весь лоток: несколько зубьев сразу.'],['swirl','🌀 Вихрь','Нажмите на воду, и краски закрутятся.']];
+TOOLS.forEach(function(t){var b=btn(tl,t[1],function(){tool=t[0];hint.textContent=t[2];tl.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});if(t[0]==='drop')b.click()});
+function rain(){keep();for(var i=0;i<12;i++)drop(80+Math.random()*640,70+Math.random()*460,22+Math.random()*42,cols[Math.random()*6|0]);draw()}
+function paper(){var o=document.createElement('canvas');o.width=880;o.height=760;var g=o.getContext('2d');g.fillStyle='#fffaf3';g.fillRect(0,0,880,760);g.drawImage(c,40,40);g.fillStyle='#8e4f66';g.textAlign='center';g.font='700 30px Georgia,serif';g.fillText('Моё эбру',440,692);g.font='20px sans-serif';g.fillText('Студия Ольги Дворецкой · Раменское · studio.dvoretckaya.ru',440,728);
+ var url=o.toDataURL('image/png'),d=document.createElement('div');d.className='sheet';d.innerHTML='<img alt="Ваш рисунок эбру"><div>На телефоне нажмите на картинку и удерживайте, чтобы сохранить</div><div style="display:flex;gap:.7rem"><a download="moe-ebru.png">Скачать</a><button type="button">Закрыть</button></div>';d.querySelector('img').src=url;d.querySelector('a').href=url;d.querySelector('button').onclick=function(){d.remove()};document.body.appendChild(d)}
 var pal=document.getElementById('pal'),names=['розовый','жёлтый','голубой','белый','сиреневый','красный'];
 function mark(){pal.querySelectorAll('[data-i]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.i==cur)})}
 cols.forEach(function(col,i){var b=document.createElement('button');b.type='button';b.style.background=col;b.dataset.i=i;b.setAttribute('aria-label','Краска: '+names[i]);b.onclick=function(){cur=i;mark()};pal.appendChild(b)});
-[['Чистая вода',function(){drops=[];draw()}],['Готовый узор',demo]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='t';b.textContent=a[0];b.onclick=a[1];pal.appendChild(b)});
+var act=document.createElement('div');act.className='pal';pal.after(act);
+[['🌧 Дождь из красок',rain],['↩ Отменить',function(){if(hist.length){drops=JSON.parse(hist.pop());draw()}}],['Чистая вода',function(){keep();drops=[];draw()}],['Готовый узор',function(){keep();demo()}],['📄 Перенести на бумагу',paper]].forEach(function(a){btn(act,a[0],a[1])});
 mark();demo();
 /* снег */
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
