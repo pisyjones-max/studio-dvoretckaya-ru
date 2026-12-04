@@ -227,14 +227,14 @@
       "serviceType": "Творческие занятия для детей и взрослых",
       "provider": {"@id": "https://studio.dvoretckaya.ru/#organization"},
       "areaServed": {"@type":"City","name":"Раменское"},
-      "url": "https://studio.dvoretckaya.ru/#prices",
+      "url": "https://studio.dvoretckaya.ru/ceny/",
       "offers": {
         "@type": "AggregateOffer",
         "priceCurrency": "RUB",
         "lowPrice": "700",
         "highPrice": "18600",
         "offerCount": "16",
-        "url": "https://studio.dvoretckaya.ru/#prices",
+        "url": "https://studio.dvoretckaya.ru/ceny/",
         "availability": "https://schema.org/InStock"
       }
     },
@@ -539,7 +539,7 @@ body.menu-open{overflow:hidden}
         </a>
         <nav class="main-nav" aria-label="Основная навигация">
             <a class="nav-link" href="#directions">Направления</a>
-            <a class="nav-link" href="#prices">Цены</a>
+            <a class="nav-link" href="/ceny/">Цены</a>
             <div class="nav-drop">
                 <a class="nav-link" href="#about">О студии</a>
                 <div class="nav-submenu">
@@ -567,7 +567,7 @@ body.menu-open{overflow:hidden}
 <div class="mobile-menu" id="mobile-menu" inert aria-hidden="true">
     <nav aria-label="Мобильная навигация">
         <a href="#directions">Направления</a>
-        <a href="#prices">Цены</a>
+        <a href="/ceny/">Цены</a>
         <a href="#about">О студии</a>
         <a href="#teachers" class="sub">Преподаватели</a>
         <a href="/news/">Новости</a>
@@ -704,66 +704,56 @@ body.menu-open{overflow:hidden}
         <a class="ev-b2" href="/news/415/">Подробнее</a>
         <a class="ev-b2" href="tel:+79264281144">Позвонить +7 926 428-11-44</a>
       </div>
-      <div class="ev-clip" id="evc">
-        <div class="ev-clip-thumb" id="ev-open" role="button" tabindex="0" aria-label="Смотреть видео-приглашение со звуком">
-          <video id="evv" data-src="img/skazka.mp4" poster="img/skazka-poster.jpg" muted loop playsinline preload="none"></video>
-          <span class="ev-clip-play" aria-hidden="true">▶</span>
-        </div>
-        <div class="ev-clip-cap"><b>Видео-приглашение</b><span>Песочная сказка оживает на экране. Нажмите, чтобы посмотреть со звуком.</span></div>
-      </div>
       <p class="ev-note">Раменское, Северное шоссе, 4, офис 22. Место закрепляется после полной оплаты билета.</p>
     </div>
   </div>
   <svg class="ny-drift" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,38 C220,64 460,14 720,32 C980,50 1220,16 1440,36 L1440,70 L0,70 Z" fill="#ffffff" opacity="0.85"/></svg>
-  <style>
-  .ev-clip{display:flex;gap:.9rem;align-items:center;margin-top:1.1rem;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
-  .ev-clip.in{opacity:1;transform:none}
-  .ev-clip-thumb{position:relative;width:84px;flex-shrink:0;aspect-ratio:9/16;border-radius:.7rem;overflow:hidden;cursor:pointer;background:#000;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-  .ev-clip-thumb video{display:block;width:100%;height:100%;object-fit:cover}
-  .ev-clip-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#A56A75;display:flex;align-items:center;justify-content:center;font-size:13px;pointer-events:none}
-  .ev-clip-cap{font-size:.85rem;color:#555;line-height:1.4}
-  .ev-clip-cap b{display:block;color:var(--secondary-color);font-size:.95rem;margin-bottom:.15rem}
-  .ev-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem}
-  .ev-modal[hidden]{display:none}
-  .ev-modal-back{position:absolute;inset:0;background:rgba(0,0,0,.8)}
-  .ev-modal-box{position:relative;z-index:1;height:min(80vh,720px);aspect-ratio:9/16;max-width:92vw;background:#000;border-radius:1rem;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  .ev-modal-box video{display:block;width:100%;height:100%;object-fit:contain}
-  .ev-modal-x{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#222;font-size:16px;cursor:pointer}
-  @media (prefers-reduced-motion:reduce){.ev-clip{opacity:1;transform:none;transition:none}}
-  </style>
-  <div class="ev-modal" id="ev-modal" hidden role="dialog" aria-modal="true" aria-label="Видео-приглашение «Ёлка, Кот и Новый год»">
-    <div class="ev-modal-back" data-close></div>
-    <div class="ev-modal-box">
-      <button class="ev-modal-x" type="button" data-close aria-label="Закрыть видео">✕</button>
-      <video id="evmv" data-src="img/skazka.mp4" poster="img/skazka-poster.jpg" controls playsinline preload="none"></video>
+  <div class="ev-video">
+    <div class="ev-clip" id="evc">
+      <video id="evv" data-src="img/skazka.mp4" poster="img/skazka-poster.jpg" muted loop playsinline preload="none"></video>
+      <button id="evp" type="button">▶ Со звуком</button>
+      <div id="evb" hidden>
+        <button id="evm" type="button" aria-label="Звук">🔊</button>
+        <button id="evs" type="button" aria-label="Пауза">⏸</button>
+      </div>
+    </div>
+    <div class="ev-video-text">
+      <span class="ev-tag">ВИДЕО-ПРИГЛАШЕНИЕ</span>
+      <h3>Песочная сказка оживает на экране</h3>
+      <p>13 декабря в 17:00 ждём вас на новогоднем празднике: песочное шоу, мастер-класс на световых столах, фотосъёмка и подарки.</p>
+      <div class="ev-btns"><a class="ev-b1" href="#contact">Записаться</a><a class="ev-b2" href="/news/415/">Подробнее</a></div>
     </div>
   </div>
+  <style>
+  .ev-video{position:relative;z-index:3;max-width:68rem;margin:2rem auto 0;display:grid;gap:1.5rem;align-items:center;background:#fff;border-radius:1.5rem;box-shadow:0 20px 50px rgba(165,106,117,.18);padding:1.5rem}
+  .ev-clip{position:relative;width:100%;max-width:360px;margin:0 auto;border-radius:1.2rem;overflow:hidden;background:#000;box-shadow:0 0 0 5px #fff,0 0 0 9px rgba(214,232,240,.85),0 18px 40px rgba(165,106,117,.28)}
+  .ev-clip video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;cursor:pointer}
+  .ev-clip [hidden]{display:none!important}
+  #evp{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:10px 18px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#222;font:600 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  #evb{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+  #evb button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:18px;cursor:pointer}
+  .ev-video-text{text-align:center}
+  .ev-video-text h3{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3.5vw,2.4rem);line-height:1.15;color:var(--secondary-color);margin:.8rem 0}
+  .ev-video-text p{color:#555;line-height:1.6;margin-bottom:1.4rem}
+  .ev-video-text .ev-btns a{flex-basis:160px}
+  @media(min-width:768px){.ev-video{grid-template-columns:minmax(0,5fr) minmax(0,7fr);padding:2.5rem 2rem;gap:3rem}.ev-video-text{text-align:left}}
+  </style>
   <script>
-  (function(){
-    var clip=document.getElementById('evc'),v=document.getElementById('evv'),open=document.getElementById('ev-open');
-    var modal=document.getElementById('ev-modal'),mv=document.getElementById('evmv');
-    if(!clip||!v||!open||!modal||!mv)return;
-    setTimeout(function(){clip.classList.add('in');},1200);
-    function src(){if(!v.src)v.src=v.dataset.src;}
-    if('IntersectionObserver' in window){
-      new IntersectionObserver(function(es){es.forEach(function(x){
-        if(x.isIntersecting){src();v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}
-        else if(v.src){v.pause();}
-      });},{threshold:.4}).observe(v);
-    }
-    document.addEventListener('visibilitychange',function(){if(document.hidden&&v.src)v.pause();});
-    function openModal(){
-      modal.hidden=false;document.body.style.overflow='hidden';
-      if(!mv.src)mv.src=mv.dataset.src;
-      mv.muted=false;mv.currentTime=0;var p=mv.play();if(p&&p.catch)p.catch(function(){mv.muted=true;});
-      if(v.src)v.pause();
-      var x=modal.querySelector('.ev-modal-x');if(x)x.focus();
-    }
-    function closeModal(){modal.hidden=true;document.body.style.overflow='';mv.pause();open.focus();}
-    open.addEventListener('click',openModal);
-    open.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal();}});
-    modal.querySelectorAll('[data-close]').forEach(function(el){el.addEventListener('click',closeModal);});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeModal();});
+  (function(){var v=document.getElementById('evv'),b=document.getElementById('evp'),bar=document.getElementById('evb'),m=document.getElementById('evm'),s=document.getElementById('evs');if(!v||!b)return;
+  var show=false;
+  function src(){if(!v.src)v.src=v.dataset.src}
+  function ui(){b.hidden=show;bar.hidden=!show;m.textContent=v.muted?'🔇':'🔊';s.textContent=v.paused?'▶':'⏸'}
+  function anim(){show=false;v.muted=true;src();var p=v.play();if(p&&p.catch)p.catch(function(){});ui()}
+  function full(){show=true;src();v.currentTime=0;v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;ui()});ui()}
+  function stop(){v.pause();show=false;v.muted=true;ui()}
+  b.onclick=full;
+  v.onclick=function(){if(!show)full();else{if(v.paused)v.play();else v.pause();ui()}};
+  m.onclick=function(){v.muted=!v.muted;ui()};
+  s.onclick=function(){if(v.paused)v.play();else v.pause();ui()};
+  v.onplay=v.onpause=ui;
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting)anim();else if(v.src)stop()})},{threshold:.5}).observe(v);
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&v.src)stop()});
+  ui();
   })();
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Ёлка, Кот и Новый год — новогодняя песочная сказка","startDate":"2026-12-13T17:00:00+03:00","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Творческая Студия Ольги Дворецкой","address":{"@type":"PostalAddress","streetAddress":"Северное шоссе, 4, офис 22","addressLocality":"Раменское","addressCountry":"RU"}},"image":["https://studio.dvoretckaya.ru/img/afisha.jpg"],"description":"Песочное шоу, мастер-класс на световых столах, фотосъёмка и подарки. Для детей от 3 лет и взрослых. 20 мест.","performer":{"@type":"Person","name":"Марина Сагулина"},"offers":{"@type":"Offer","price":"2700","priceCurrency":"RUB","availability":"https://schema.org/InStock","url":"https://studio.dvoretckaya.ru/#event","validThrough":"2026-11-25T23:59:59+03:00"}}</script>
@@ -838,7 +828,7 @@ body.menu-open{overflow:hidden}
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 class="section-title text-4xl md:text-5xl font-bold mb-4">Наши направления</h2>
             <p class="text-lg max-w-3xl mx-auto mb-4 text-gray-600">
-                8 направлений входят в <a href="#prices" class="text-[#C2828F] font-semibold hover:underline">Единый абонемент</a>:
+                8 направлений входят в <a href="/ceny/" class="text-[#C2828F] font-semibold hover:underline">Единый абонемент</a>:
                 покупайте учебные часы и свободно комбинируйте любые направления своей возрастной категории при наличии мест.
             </p>
             <p class="text-sm max-w-3xl mx-auto mb-10 text-gray-500">Мини-группы 4–6 человек. Постоянный день и время закрепляются на месяц вперёд.</p>
@@ -853,7 +843,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="zhivopis"><i class="bi bi-box-seam mr-1"></i>Свои материалы по списку студии</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -868,7 +858,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="risunok"><i class="bi bi-box-seam mr-1"></i>Свои материалы по списку студии</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -883,7 +873,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="ebru"><i class="bi bi-box-seam mr-1"></i>Всё предоставляет студия</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -898,7 +888,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="pesok"><i class="bi bi-box-seam mr-1"></i>Всё предоставляет студия</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -913,7 +903,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="creativity"><i class="bi bi-box-seam mr-1"></i>Всё предоставляет студия</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -928,7 +918,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="istorii"><i class="bi bi-box-seam mr-1"></i>Всё предоставляет студия</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -943,7 +933,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="vorona"><i class="bi bi-box-seam mr-1"></i>Свои материалы по списку студии</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -958,7 +948,7 @@ body.menu-open{overflow:hidden}
                         <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A56A75] bg-[#f7f3f2] border border-[#e8d3d8] rounded-full px-3 py-1"><i class="bi bi-check-circle-fill"></i> Входит в Единый абонемент</span>
                         <p class="text-xs text-gray-600" data-dir-materials="kraski"><i class="bi bi-box-seam mr-1"></i>Всё предоставляет студия</p>
                         <div class="flex gap-2 items-stretch">
-                            <a href="#prices" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
+                            <a href="/ceny/" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold text-[#C2828F] border-2 border-[#C2828F] rounded-full py-2 px-2 whitespace-nowrap hover:bg-[#C2828F] hover:text-white transition-all">Смотреть цены</a>
                             <a href="#contact" class="flex-1 min-w-0 inline-flex items-center justify-center text-center text-sm font-semibold btn-primary text-white rounded-full py-2 px-2 whitespace-nowrap shadow">Записаться</a>
                         </div>
                     </div>
@@ -1004,137 +994,30 @@ body.menu-open{overflow:hidden}
                 </div>
             </div>
         </div>
-    </section>    <section class="py-20 bg-white" id="prices">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-10">
-                <h2 class="section-title text-4xl md:text-5xl font-bold mb-4">Единый абонемент на все 8 направлений</h2>
-                <p class="text-lg max-w-3xl mx-auto text-gray-600">
-                    Один абонемент — любые направления вашей возрастной категории при наличии мест.
-                    Мини-группы <span data-group-size>4–6 человек</span>. Учебный год <span data-academic-year>2026–2027</span>.
-                </p>
-                <p class="text-sm text-gray-500 mt-2" data-effective-wrap>Цены действуют с <span data-effective-from>1 декабря 2026</span>.</p>
+    </section>    <section id="prices" class="abon">
+        <div class="abon-card">
+            <h2 class="section-title">Единый абонемент на все 8 направлений</h2>
+            <p>Один абонемент — любые направления вашей возрастной категории при наличии мест. Мини-группы <span data-group-size>4–6 человек</span>.</p>
+            <p class="abon-price">Пробное занятие — от <b><span data-price="preschool.trial">700</span> ₽</b></p>
+            <div class="abon-btns">
+                <a class="abon-b1" href="/ceny/">Посмотреть тарифы</a>
+                <a class="abon-b2" href="#contact">Записаться</a>
             </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10" id="prices-tables">
-                <!-- Дошкольники -->
-                <div class="bg-gray-50 rounded-3xl shadow-md border border-gray-200 p-6 flex flex-col">
-                    <div class="mb-4">
-                        <h3 class="font-bold text-2xl text-[#C2828F]">Дошкольники</h3>
-                        <p class="text-sm text-gray-600 mt-1"><span data-cat-age="preschool">4–6 лет</span> · занятие <span data-cat-duration="preschool">1 час</span></p>
-                    </div>
-                    <table class="w-full text-sm price-table">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="py-2 font-semibold">Тариф</th>
-                                <th class="py-2 font-semibold">Занятия · срок</th>
-                                <th class="py-2 font-semibold text-right">Цена</th>
-                                <th class="py-2 font-semibold text-right">За занятие</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-gray-800">
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">Пробное</td><td class="py-2 text-gray-500">1 занятие</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="preschool.trial">700</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="preschool.trial">700</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">Разовое</td><td class="py-2 text-gray-500">1 занятие</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="preschool.single">1 200</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="preschool.single">1 200</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">4 занятия</td><td class="py-2 text-gray-500">4 зан · 30 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="preschool.t4">4 400</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="preschool.t4">1 100</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">8 занятий</td><td class="py-2 text-gray-500">8 зан · 30 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="preschool.t8">8 000</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="preschool.t8">1 000</span> ₽</td></tr>
-                            <tr><td class="py-2 font-medium">12 занятий</td><td class="py-2 text-gray-500">12 зан · 45 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="preschool.t12">10 800</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="preschool.t12">900</span> ₽</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <!-- Школьники -->
-                <div class="bg-gray-50 rounded-3xl shadow-md border border-gray-200 p-6 flex flex-col">
-                    <div class="mb-4">
-                        <h3 class="font-bold text-2xl text-[#C2828F]">Школьники</h3>
-                        <p class="text-sm text-gray-600 mt-1"><span data-cat-age="school">6–11 лет</span> · занятие <span data-cat-duration="school">1,5 часа</span></p>
-                    </div>
-                    <table class="w-full text-sm price-table">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="py-2 font-semibold">Тариф</th>
-                                <th class="py-2 font-semibold">Занятия · срок</th>
-                                <th class="py-2 font-semibold text-right">Цена</th>
-                                <th class="py-2 font-semibold text-right">За занятие</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-gray-800">
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">Пробное</td><td class="py-2 text-gray-500">1 занятие</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="school.trial">800</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="school.trial">800</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">Разовое</td><td class="py-2 text-gray-500">1 занятие</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="school.single">1 500</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="school.single">1 500</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">4 занятия</td><td class="py-2 text-gray-500">4 зан · 30 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="school.t4">5 600</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="school.t4">1 400</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">8 занятий</td><td class="py-2 text-gray-500">8 зан · 30 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="school.t8">10 000</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="school.t8">1 250</span> ₽</td></tr>
-                            <tr><td class="py-2 font-medium">12 занятий</td><td class="py-2 text-gray-500">12 зан · 45 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="school.t12">13 800</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="school.t12">1 150</span> ₽</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <!-- Подростки и взрослые -->
-                <div class="bg-gray-50 rounded-3xl shadow-md border border-gray-200 p-6 flex flex-col">
-                    <div class="mb-4">
-                        <h3 class="font-bold text-2xl text-[#C2828F]">Подростки и взрослые</h3>
-                        <p class="text-sm text-gray-600 mt-1"><span data-cat-age="adult">12+</span> · занятие <span data-cat-duration="adult">2 часа</span></p>
-                    </div>
-                    <table class="w-full text-sm price-table">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="py-2 font-semibold">Тариф</th>
-                                <th class="py-2 font-semibold">Занятия · срок</th>
-                                <th class="py-2 font-semibold text-right">Цена</th>
-                                <th class="py-2 font-semibold text-right">За занятие</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-gray-800">
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">Пробное</td><td class="py-2 text-gray-500">1 занятие</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="adult.trial">1 000</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="adult.trial">1 000</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">Разовое</td><td class="py-2 text-gray-500">1 занятие</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="adult.single">2 000</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="adult.single">2 000</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">4 занятия</td><td class="py-2 text-gray-500">4 зан · 30 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="adult.t4">7 600</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="adult.t4">1 900</span> ₽</td></tr>
-                            <tr class="border-b border-gray-100"><td class="py-2 font-medium">8 занятий</td><td class="py-2 text-gray-500">8 зан · 30 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="adult.t8">13 600</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="adult.t8">1 700</span> ₽</td></tr>
-                            <tr><td class="py-2 font-medium">12 занятий</td><td class="py-2 text-gray-500">12 зан · 45 дней</td><td class="py-2 text-right font-bold text-[#C2828F]"><span data-price="adult.t12">18 600</span> ₽</td><td class="py-2 text-right text-gray-500"><span data-per="adult.t12">1 550</span> ₽</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <p class="text-sm text-gray-500 text-center max-w-3xl mx-auto mb-10" data-materials-note>
-                Для пробного и разового визита всё предоставляет студия. Холсты на подрамнике больших форматов для взрослых покупаются отдельно.
-            </p>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-                <!-- Семейный абонемент -->
-                <div class="bg-[#f7f3f2] rounded-3xl shadow-md border border-[#e8d3d8] p-6">
-                    <h3 class="font-bold text-xl text-[#A56A75] mb-2"><i class="bi bi-people-fill mr-2"></i>Семейный абонемент</h3>
-                    <p class="text-3xl font-bold text-[#C2828F] mb-2"><span data-family-price>18 600</span> ₽</p>
-                    <p class="text-sm text-gray-700 mb-2"><span data-family-lessons>12</span> занятий · <span data-family-days>45</span> дней · общий пакет <span data-family-hours>24</span> часа</p>
-                    <p class="text-sm text-gray-600" data-family-desc>Делится между членами одной семьи (братья/сёстры, родители и дети). Общий пакет 24 часа по старшей категории. Списание по факту: дошкольник −1 час, подросток/взрослый −2 часа.</p>
-                </div>
-                <!-- Скидка и трекер -->
-                <div class="bg-[#f7f3f2] rounded-3xl shadow-md border border-[#e8d3d8] p-6">
-                    <h3 class="font-bold text-xl text-[#A56A75] mb-2"><i class="bi bi-gift-fill mr-2"></i>Скидка 5% и творческий трекер</h3>
-                    <p class="text-sm text-gray-700 mb-3"><b class="text-[#C2828F]">−<span data-discount-percent>5</span>%</b> за продление, если оплата в день последнего занятия текущего абонемента. При задержке скидка аннулируется.</p>
-                    <p class="text-sm text-gray-700 mb-1"><b>Творческий трекер:</b> отметка за каждый месяц без пауз.</p>
-                    <ul class="text-sm text-gray-600 list-disc pl-5 space-y-1">
-                        <li><b>3 месяца</b> — профессиональный художественный материал или инструмент для вашей категории;</li>
-                        <li><b>6 месяцев</b> — брендированный сувенир или скетчбук.</li>
-                    </ul>
-                    <p class="text-xs text-gray-500 mt-2">Любая пауза обнуляет прогресс.</p>
-                </div>
-            </div>
-
-            <!-- Как отменить занятие -->
-            <div class="bg-white rounded-3xl shadow-md border border-gray-200 p-6 mb-8 max-w-3xl mx-auto text-center">
-                <h3 class="font-bold text-xl text-[#A56A75] mb-2"><i class="bi bi-telephone-fill mr-2"></i>Как отменить занятие</h3>
-                <p class="text-sm text-gray-700 mb-3">
-                    Только звонком администратору <b>до 20:00 предыдущего дня</b> (мессенджеры ненадёжны).
-                    При своевременной отмене занятие сохраняется и отрабатывается на другом направлении до конца срока абонемента.
-                    Отмена в день занятия, позже 20:00 или неявка — занятие списывается без отработки.
-                </p>
-                <a href="tel:+79264281144" class="btn-primary inline-block text-white py-2 px-6 rounded-full shadow-lg hover:shadow-xl transition-all font-semibold">
-                    <i class="bi bi-telephone mr-1"></i>+7 926 428-11-44
-                </a>
-            </div>
-
-            <div class="text-center">
-                <a href="/pravila/" class="btn-outline inline-block border-2 border-[#C2828F] text-[#C2828F] py-3 px-8 rounded-full hover:bg-[#C2828F] hover:text-white transition-all font-semibold">
-                    Правила единого абонемента <i class="bi bi-arrow-right ml-1"></i>
-                </a>
-                <p class="text-sm text-gray-500 mt-4">Оплата 100% до первого занятия. Неиспользованные занятия после окончания срока не возвращаются.</p>
-            </div>
+            <a class="abon-rules" href="/pravila/">Правила абонемента</a>
         </div>
+        <style>
+        .abon{background:#fff;padding:1rem 1rem 4rem;scroll-margin-top:90px}
+        .abon-card{max-width:56rem;margin:0 auto;text-align:center;background:linear-gradient(135deg,#fdf6f7,#f1f6f9);border:1px solid #e8d3d8;border-radius:1.5rem;padding:2rem 1.25rem;box-shadow:0 14px 36px rgba(165,106,117,.14)}
+        .abon-card h2{font-size:clamp(1.6rem,3.6vw,2.25rem);font-weight:700;line-height:1.2;margin-bottom:.7rem}
+        .abon-card p{color:#555;max-width:36rem;margin:0 auto;line-height:1.6}
+        .abon-card .abon-price{margin-top:.8rem;font-size:1.1rem}
+        .abon-price b{color:var(--secondary-color);font-size:1.5rem;white-space:nowrap}
+        .abon-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin:1.3rem 0 .9rem}
+        .abon-btns a{min-width:13rem;padding:.8rem 1.4rem;border-radius:999px;font-weight:700;text-align:center;border:2px solid var(--primary-color)}
+        .abon-b1{background:var(--primary-color);color:#fff}
+        .abon-b2{color:var(--secondary-color);background:#fff}
+        .abon-rules{font-size:.9rem;color:var(--secondary-color);text-decoration:underline}
+        </style>
     </section>
 
     <section class="py-20 bg-gray-100" id="teachers">
@@ -1736,7 +1619,7 @@ body.menu-open{overflow:hidden}
                 <ul class="text-sm space-y-2">
                     <li><a class="hover:underline" href="#about">О студии</a></li>
                     <li><a class="hover:underline" href="#directions">Направления</a></li>
-                    <li><a class="hover:underline" href="#prices">Цены</a></li>
+                    <li><a class="hover:underline" href="/ceny/">Цены</a></li>
                     <li><a class="hover:underline" href="#teachers">Команда</a></li>
                     <li><a class="hover:underline" href="#gallery">Галерея</a></li>
                     <li><a class="hover:underline" href="#testimonials">Отзывы</a></li>
