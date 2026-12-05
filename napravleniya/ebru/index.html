@@ -290,6 +290,7 @@ cols.forEach(function(col,i){var b=document.createElement('button');b.type='butt
 var act=document.createElement('div');act.className='pal';pal.after(act);
 [['🌧 Дождь из красок',rain],['↩ Отменить',function(){if(hist.length){drops=JSON.parse(hist.pop());draw()}}],['Чистая вода',function(){keep();drops=[];draw()}],['Готовый узор',function(){keep();demo()}],['📄 Перенести на бумагу',paper]].forEach(function(a){btn(act,a[0],a[1])});
 mark();demo();
+window.__ebru={get:function(){return drops},set:function(v){drops=v},drop:drop,comb:comb,draw:draw,keep:keep};
 /* снег */
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var s=document.getElementById('snow'),g=s.getContext('2d'),W,H,F=[];
@@ -299,6 +300,7 @@ function tick(){g.clearRect(0,0,W,H);F.forEach(function(f){f.y+=f.v;f.a+=.008;f.
 size();addEventListener('resize',size);tick();
 })();
 </script>
+<script src="/js/ebru-ideas.js?v=1" defer></script>
 <script src="/js/share.js?v=4" defer></script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
