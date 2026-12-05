@@ -67,7 +67,7 @@ function build(it){var seed=11;function rnd(){seed=(seed*16807)%2147483647;retur
 var run=0,finish=null;
 function grow(d,t){var cx=0,cy=0;d.p.forEach(function(q){cx+=q[0];cy+=q[1]});cx/=d.p.length;cy/=d.p.length;return{c:d.c,p:d.p.map(function(q){return[cx+(q[0]-cx)*t,cy+(q[1]-cy)*t]})}}
 function stop(){if(finish){finish();finish=null}run++}
-function play(it){stop();E.keep();var r=build(it),me=++run,i=0,t0=null,STEP=Math.min(260,5200/r.fg.length);
+function play(it){stop();E.keep();E.dry();var r=build(it),me=++run,i=0,t0=null,STEP=Math.min(260,5200/r.fg.length);
   finish=function(){E.set(r.bg.concat(r.fg));E.draw()};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){stop();return}
   E.set(r.bg.slice());E.draw();
