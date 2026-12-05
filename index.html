@@ -821,7 +821,13 @@ body.menu-open{overflow:hidden}
    ['Звезда','<path d="M0,-15L4,-5L15,-4L7,3L9,14L0,8L-9,14L-7,3L-15,-4L-4,-5Z" fill="#ffdf6e" stroke="#fff6cc"/>'],
    ['Пряничный человечек','<g fill="#b9743c" stroke="#b9743c" stroke-width="7" stroke-linecap="round"><path d="M-10,-1H10M0,-2V6M0,5L-7,13M0,5L7,13"/><circle cy="-9" r="4"/></g><path d="M-3,-10h.1M3,-10h.1M0,0h.1M0,5h.1" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'],
    ['Леденец','<path d="M5,15V-6a7,7 0 0 0-14,0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M5,15V-6a7,7 0 0 0-14,0" fill="none" stroke="#d9435c" stroke-width="7" stroke-dasharray="5 6"/>'],
-   ['Котик','<path d="M-12,-14L-5,-8H5L12,-14V3a12,11 0 0 1-24,0Z" fill="#f29a4a"/><path d="M-5,-1h.1M5,-1h.1" stroke="#222" stroke-width="3.5" stroke-linecap="round"/><path d="M-3,5q3,3 6,0" stroke="#222" fill="none"/>']];
+   ['Котик','<path d="M-12,-14L-5,-8H5L12,-14V3a12,11 0 0 1-24,0Z" fill="#f29a4a"/><path d="M-5,-1h.1M5,-1h.1" stroke="#222" stroke-width="3.5" stroke-linecap="round"/><path d="M-3,5q3,3 6,0" stroke="#222" fill="none"/>'],
+   ['Дракончик','<path d="M-8,-2L-17,-12L-13,5ZM8,-2L17,-12L13,5Z" fill="#f08a3c"/><path d="M-7,-10L-9,-18L-2,-13ZM7,-10L9,-18L2,-13Z" fill="#ffd36b"/><ellipse cy="-1" rx="11" ry="13" fill="#4cc47a"/><ellipse cy="5" rx="8" ry="6" fill="#8fe0a8"/><path d="M-4,-5h.1M4,-5h.1" stroke="#17233a" stroke-width="4.5" stroke-linecap="round"/><path d="M-3,4h.1M3,4h.1" stroke="#17233a" stroke-width="2" stroke-linecap="round"/>'],
+   ['Колокольчик','<path d="M0,-14C10,-14 8,2 14,9H-14C-8,2 -10,-14 0,-14Z" fill="#f3c453" stroke="#fff3c4"/><circle cy="12" r="3.5" fill="#d99a2b"/><path d="M0,-13L-9,-18L-8,-10ZM0,-13L9,-18L8,-10Z" fill="#d9435c"/>'],
+   ['Снежинка','<path d="M0,-15V15M-13,-7.5L13,7.5M-13,7.5L13,-7.5M-4,-12L0,-8L4,-12M-4,12L0,8L4,12" stroke="#eaf7ff" stroke-width="2.6" fill="none" stroke-linecap="round"/>'],
+   ['Сердечко',cap+'<path d="M0,13C-22,-2 -11,-20 0,-8C11,-20 22,-2 0,13Z" fill="#e8668a"/><circle cx="-6" cy="-6" r="2.8" fill="#fff" opacity=".7"/>'],
+   ['Шишка',cap+'<ellipse cy="1" rx="9" ry="14" fill="#a5724f"/><path d="M-8,-5q4,5 8,0q4,5 8,0M-9,2q4.5,5 9,0q4.5,5 9,0M-6,9q3,4 6,0q3,4 6,0" stroke="#f1dcc0" stroke-width="1.8" fill="none"/>'],
+   ['Мандарин','<circle cy="2" r="12" fill="#f8922c"/><path d="M0,-10C4,-18 12,-16 13,-14C9,-8 3,-8 0,-10Z" fill="#4cb87a"/><circle cx="-4" cy="-2" r="3" fill="#ffd08a"/>']];
   var k=document.getElementById('nyk');
   T.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',t[0]);b.title=t[0];b.setAttribute('aria-pressed',!i);b.innerHTML='<svg viewBox="-18 -19 36 36">'+t[1]+'</svg>';b.onclick=function(){cur=i;k.querySelectorAll('button').forEach(function(y){y.setAttribute('aria-pressed',y===b)})};k.appendChild(b)});
   function say(){var n=box.children.length;msg.textContent=!n?'Повесьте первую игрушку 🎄':n<5?'Красиво! Игрушек: '+n:n<12?'Ёлка оживает ✨ Игрушек: '+n:'Вот это красота! Зажигайте огни и берите открытку 💌'}
@@ -2359,6 +2365,7 @@ addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd)}
 })();
 </script>
 <a id="hubbtn" href="/hub/" rel="nofollow">Хаб</a>
+<script src="/js/elka.js?v=1" defer></script>
 <script src="/js/share.js?v=4" defer></script>
 </body>
 </html>
