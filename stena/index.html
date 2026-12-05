@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
+<title>Стена студии Ольги Дворецкой</title>
+<meta name="description" content="Комната студии: общая ёлка и стена, куда гости прикалывают фото, рисунки и пару тёплых слов.">
+<meta property="og:title" content="Стена студии: оставьте свой след">
+<meta property="og:description" content="Повесьте игрушку на общую ёлку, приколите фото, рисунок или пару слов.">
+<meta property="og:image" content="https://studio.dvoretckaya.ru/img/og-ebru.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fffdf6;--ink:#33242a}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;font:500 15px/1.45 Montserrat,system-ui,sans-serif;color:var(--ink);background:#8d4a38 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='240' height='120' fill='%23b9a596'/%3E%3Cg fill='%239c5240'%3E%3Cpath d='M3 3h114v34H3zM3 83h114v34H3z'/%3E%3C/g%3E%3Cg fill='%238a4435'%3E%3Cpath d='M123 3h114v34H123zM63 43h114v34H63z'/%3E%3C/g%3E%3Cg fill='%23a65b45'%3E%3Cpath d='M123 83h114v34H123zM0 43h57v34H0zM183 43h57v34H183z'/%3E%3C/g%3E%3Crect width='240' height='120' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0,#ffd9901f,#0000 50%),radial-gradient(ellipse at 50% 40%,#0000 40%,#140806a8);z-index:0}
+main,header{position:relative;z-index:1}
+header{text-align:center;padding:14px 16px 0}
+header a{display:inline-block;color:#fff3e0;font-weight:700;font-size:13px}
+.sign{display:inline-block;margin:12px auto 0;padding:10px 22px;background:linear-gradient(#a97848,#7d522e);border-radius:8px;box-shadow:0 8px 18px #0008,inset 0 0 0 2px #ffffff26;transform:rotate(-1deg)}
+.sign h1{margin:0;font:700 clamp(30px,8vw,52px)/1 Caveat,cursive;color:#fff3dc;text-shadow:0 2px 0 #0007}
+.lead{max-width:460px;margin:12px auto 0;color:#fff3e0;text-shadow:0 1px 3px #000}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 110px}
+.room{background:radial-gradient(circle at 50% 30%,#34456f,#141c38);border:10px solid #6d4526;border-radius:14px;box-shadow:0 14px 30px #0009;text-align:center;color:#ffe3ad;padding:8px}
+.room h2{font:700 30px Caveat,cursive;margin:0}
+#tree{display:block;width:100%;max-width:420px;max-height:62svh;margin:0 auto}
+.toy{cursor:pointer}
+#who{min-height:2.9em;margin:2px 0}
+h3{font:700 34px Caveat,cursive;color:#fff3dc;text-align:center;margin:26px 0 4px;text-shadow:0 2px 6px #000}
+#board{columns:4 230px;column-gap:20px;padding-top:12px}
+.it{break-inside:avoid;position:relative;margin:0 0 26px;display:inline-block;width:100%;padding:20px 14px 14px;background:var(--paper);box-shadow:0 1px 1px #0006,4px 10px 18px #0007;transform:rotate(var(--r));transition:transform .2s}
+.it:hover{transform:rotate(0) scale(1.03);z-index:2}
+.it:before{content:"";position:absolute;top:-8px;left:var(--p);width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--pin) 30%,#0006 110%);box-shadow:3px 7px 5px #0006}
+.it.note{background:var(--bg) linear-gradient(#0000 94%,#0000000d 95%);font:500 24px/1.12 Caveat,cursive}
+.it.photo{padding:12px 12px 10px}
+.it.photo img{display:block;width:100%;height:auto;background:#ddd;min-height:80px;cursor:zoom-in}
+.it p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.it.photo p{font:500 22px/1.1 Caveat,cursive}
+.it .by{display:block;margin-top:8px;text-align:right;font:700 20px Caveat,cursive;overflow-wrap:anywhere}
+.it .dt{display:block;text-align:right;font-size:10px;opacity:.55}
+.it.bill{background:repeating-radial-gradient(circle at 50% 50%,#cfe6c9 0 3px,#bddbb8 4px 6px);border:3px double #3d6b45;color:#24462c;text-align:center}
+.it.bill strong{display:block;font:700 34px/1 Caveat,cursive}
+.it.bill small{letter-spacing:.2em;font-size:10px}
+.tape:after{content:"";position:absolute;right:-16px;top:6px;width:66px;height:20px;background:#f3e7b8b0;transform:rotate(38deg);box-shadow:0 1px 2px #0003}
+#more{display:block;margin:0 auto;border:0;border-radius:999px;padding:13px 24px;font:700 14px Montserrat,sans-serif;cursor:pointer}
+.add{position:fixed;z-index:5;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);border:0;border-radius:999px;background:#ffd36b;color:#3d2410;font:700 16px Montserrat,sans-serif;padding:16px 26px;box-shadow:0 10px 26px #000a;cursor:pointer;white-space:nowrap}
+dialog{width:min(460px,calc(100% - 20px));max-height:92svh;border:0;border-radius:20px;padding:16px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#120a14d0}
+dialog h2{font:700 30px Caveat,cursive;margin:0 0 8px;text-align:center}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tabs button,.toys button,.x{border:2px solid #d9c3b8;background:#fff;border-radius:12px;cursor:pointer;font:700 11px Montserrat,sans-serif;color:var(--ink);padding:7px 2px}
+.tabs button i{display:block;font-style:normal;font-size:21px}
+button[aria-pressed=true]{border-color:#8e4f66!important;background:#fbe9ee!important}
+.toys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:10px}
+.toys button{font-size:24px;padding:6px 0}
+label{display:block;margin-top:10px;font-weight:700;font-size:13px}
+input[type=text],textarea{display:block;width:100%;margin-top:4px;border:2px solid #d9c3b8;border-radius:12px;padding:10px;font:500 16px Montserrat,sans-serif;background:#fff;color:var(--ink)}
+.ok{display:flex;gap:9px;font-weight:500;font-size:12px}
+.ok input{flex:none;width:22px;height:22px}
+.send{width:100%;margin-top:12px;border:0;border-radius:999px;background:#8e4f66;color:#fff;font:700 16px Montserrat,sans-serif;padding:14px;cursor:pointer}
+.send:disabled{opacity:.5}
+.x{width:100%;margin-top:8px;border:0}
+#prev{max-width:100%;max-height:200px;margin:8px auto 0;display:block}
+#err{color:#b3261e;font-weight:700;margin:8px 0 0}
+.hp{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+#zoom{background:#000;padding:0;width:auto;max-width:96vw}#zoom img{display:block;max-width:96vw;max-height:90svh}
+</style>
+</head>
+<body>
+<header>
+<a href="/">← На сайт студии</a><br>
+<div class="sign"><h1>Стена студии</h1></div>
+<p class="lead">Комната, где остаются все, кто заходил. Повесьте игрушку на общую ёлку или приколите фото, рисунок и пару слов.</p>
+</header>
+<main>
+<section class="room"><h2>Общая ёлка</h2>
+<svg id="tree" viewBox="0 0 400 470" role="img" aria-label="Общая ёлка с игрушками гостей"><rect x="182" y="405" width="36" height="45" fill="#6b4a38"/><path d="M200,35L275,140H240L310,240H265L345,335H295L380,420H20L105,335H55L135,240H90L160,140H125Z" fill="#276249" stroke="#35805f" stroke-width="10" stroke-linejoin="round"/><path d="M200,8l9,24 26,2-20,16 7,26-22-15-22,15 7-26-20-16 26-2Z" fill="#ffd36b"/><ellipse cx="200" cy="452" rx="150" ry="13" fill="#fff"/><g id="toys"></g></svg>
+<p id="who" aria-live="polite"></p></section>
+<h3>Приколото гостями</h3>
+<div id="board">
+<article class="it note tape" style="--r:-2deg;--p:44%;--pin:#d9435c;--bg:#fff2a8"><p>Это наша стена. Приколите сюда рисунок, фото с занятия или пару слов. Здесь ещё много места!</p><span class="by">— от студии</span></article>
+<article class="it bill" style="--r:2.5deg;--p:20%;--pin:#2f5fb3"><small>СТУДИЙНАЯ КУПЮРА</small><strong>1 улыбка</strong><p>На удачу. Не является деньгами 🙂</p><span class="by">— от студии</span></article>
+</div>
+<button id="more" type="button" hidden>Показать ещё</button>
+</main>
+<button class="add" type="button" id="add">📌 Оставить свой след</button>
+<dialog id="dlg" class="ym-hide-content">
+<form id="f" novalidate>
+<h2>Что повесим?</h2>
+<div class="tabs" id="tabs"><button type="button" data-t="note"><i>📝</i>Записка</button><button type="button" data-t="photo"><i>📷</i>Фото</button><button type="button" data-t="toy"><i>🎄</i>Игрушка</button><button type="button" data-t="bill"><i>💵</i>Купюра</button></div>
+<div class="toys" id="pick"></div>
+<div id="photoRow"><label>Фото: селфи, работа или рисунок<input type="file" id="file" accept="image/*"></label><img id="prev" alt="" hidden></div>
+<label>Ваше имя<input type="text" id="name" maxlength="30" autocomplete="given-name" placeholder="Маша, 7 лет"></label>
+<label><span id="tl">Пара слов</span><textarea id="text" rows="3" maxlength="300"></textarea></label>
+<input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="ok"><input type="checkbox" id="consent"><span>Согласен(на) на обработку и публикацию имени, текста и фото на этой странице (<a href="/privacy.html" target="_blank">политика</a>). Если на фото или в подписи ребёнок, я его родитель или законный представитель.</span></label>
+<p id="err" role="alert"></p>
+<button class="send" id="send">📌 Приколоть</button>
+<button type="button" class="x" id="close">Закрыть</button>
+</form>
+<div id="thanks" hidden><h2>Готово! 📌</h2><p style="text-align:center">Запись отправлена. Она появится на стене после проверки студией.</p><button type="button" class="send" id="ok">Хорошо</button></div>
+</dialog>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+(function(){
+var API='/stena/api.php',TOYS=['🔴','🔵','🟡','⭐','🔔','❄️','❤️','🍊','🐉','🐱','🎁','🍪'];
+function $(i){return document.getElementById(i)}
+function goal(n){try{if(window.ym&&window.YM_ID)ym(window.YM_ID,'reachGoal',n)}catch(e){}}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function card(i){var a=el('article','it '+i.type),h=parseInt(i.id.slice(0,6),16);a.style.setProperty('--r',((h%90)/10-4.5)+'deg');a.style.setProperty('--p',(18+h%60)+'%');a.style.setProperty('--pin',['#d9435c','#2f5fb3','#2e9e5b','#f0a020'][h%4]);a.style.setProperty('--bg',['#fff2a8','#ffd5df','#cdeffa','#d9f5c8','#fffdf6'][(h>>3)%5]);if((h>>5)%3===0)a.classList.add('tape');
+ if(i.type==='photo'){var m=el('img');m.loading='lazy';m.alt='Фото от гостя: '+i.name;m.src=API+'?a=img&id='+i.id;m.onclick=function(){$('zoom').querySelector('img').src=m.src;$('zoom').showModal()};a.appendChild(m)}
+ if(i.type==='bill'){a.appendChild(el('small','','СТУДИЙНАЯ КУПЮРА'));a.appendChild(el('strong','','1 улыбка'))}
+ if(i.text)a.appendChild(el('p','',i.text));a.appendChild(el('span','by','— '+i.name));a.appendChild(el('span','dt',new Date(i.t*1000).toLocaleDateString('ru-RU')));return a}
+function hang(list,total){var g=$('toys');g.innerHTML='';var seed=7;function r(){seed=(seed*16807)%2147483647;return seed/2147483647}var spots=[];
+ while(spots.length<70){var y=spots.length?105+r()*300:250+r()*60,w=(y-40)*.37,x=200+(r()*2-1)*w,d=spots.length>45?20:30;if(spots.every(function(s){return Math.hypot(s[0]-x,s[1]-y)>d})||r()<.01)spots.push([x,y])}
+ list.slice().reverse().forEach(function(t,n){var s=spots[n],e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',s[0]);e.setAttribute('y',s[1]);e.setAttribute('font-size','27');e.setAttribute('text-anchor','middle');e.setAttribute('class','toy');e.setAttribute('tabindex','0');e.textContent=TOYS[t.toy]||TOYS[0];function say(){$('who').textContent=e.textContent+' '+t.name+(t.text?': '+t.text:'')}e.onclick=e.onfocus=say;g.appendChild(e)});
+ $('who').textContent=total?'Игрушек от гостей: '+total+'. Коснитесь игрушки, чтобы узнать, кто повесил.':'Ёлка ждёт первую игрушку. Будьте первым!'}
+var off=0,first=true;
+function load(){fetch(API+'?a=list&offset='+off).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 0;var ref=$('board').firstChild;d.items.forEach(function(i){var c=card(i);first?$('board').insertBefore(c,ref):$('board').appendChild(c)});if(first)hang(d.toys,d.toysTotal);first=false;off+=d.items.length;$('more').hidden=!d.more}).catch(function(){$('who').textContent='Не получилось загрузить стену. Обновите страницу чуть позже.'})}
+$('more').onclick=load;load();
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){if(e[0].isIntersecting&&!$('more').hidden){$('more').hidden=true;load()}}).observe($('more'));
+/* форма */
+var type='note',toy=0,blob=null;
+TOYS.forEach(function(t,n){var b=el('button','',t);b.type='button';b.setAttribute('aria-pressed',!n);b.onclick=function(){toy=n;[].forEach.call($('pick').children,function(c){c.setAttribute('aria-pressed',c===b)})};$('pick').appendChild(b)});
+function set(t){type=t;[].forEach.call($('tabs').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});$('pick').hidden=t!=='toy';$('photoRow').hidden=t!=='photo';$('tl').textContent={note:'Пара слов или отзыв',photo:'Подпись к фото',toy:'Пожелание (по желанию)',bill:'Что написать на купюре'}[t];$('text').maxLength=t==='toy'||t==='bill'?80:300;$('err').textContent=''}
+[].forEach.call($('tabs').children,function(b){b.onclick=function(){set(b.dataset.t)}});
+function show(){$('f').hidden=false;$('thanks').hidden=true;$('dlg').showModal();goal('wall_open')}
+$('add').onclick=function(){set(type);show()};$('close').onclick=$('ok').onclick=function(){$('dlg').close()};
+$('zoom').onclick=function(){$('zoom').close()};
+function shrink(src){var img=new Image();img.onload=function(){var k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);$('prev').src=c.toDataURL('image/jpeg',.82);$('prev').hidden=false;c.toBlob(function(b){blob=b},'image/jpeg',.82)};img.onerror=function(){$('err').textContent='Это фото открыть не получилось. Попробуйте другое.'};img.src=src}
+$('file').onchange=function(){blob=null;$('prev').hidden=true;var f=this.files[0];if(f)shrink(URL.createObjectURL(f))};
+$('f').onsubmit=function(e){e.preventDefault();var err='';if(!$('name').value.trim())err='Напишите имя';else if(type==='note'&&!$('text').value.trim())err='Напишите пару слов';else if(type==='photo'&&!blob)err='Выберите фото';else if(!$('consent').checked)err='Отметьте согласие';$('err').textContent=err;if(err)return;
+ var d=new FormData();d.append('type',type);d.append('name',$('name').value);d.append('text',$('text').value);d.append('toy',toy);d.append('consent','1');d.append('website',$('website').value);if(type==='photo')d.append('image',blob,'p.jpg');
+ $('send').disabled=true;fetch(API+'?a=add',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(r){if(!r.ok){$('err').textContent=r.error;return}goal('wall_add_'+type);$('f').reset();blob=null;$('prev').hidden=true;$('f').hidden=true;$('thanks').hidden=false}).catch(function(){$('err').textContent='Не отправилось. Проверьте интернет и попробуйте ещё раз.'}).then(function(){$('send').disabled=false})};
+/* пришли из эбру, песка или с открыткой: картинка уже выбрана */
+try{var p=sessionStorage.getItem('wallImage');if(p&&p.indexOf('data:image/')===0){sessionStorage.removeItem('wallImage');set('photo');show();shrink(p)}}catch(e){}
+})();
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    window.YM_ID = 114898894;
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114898894', 'ym');
+
+    ym(114898894, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114898894" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>

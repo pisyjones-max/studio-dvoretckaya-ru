@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Проверка стены</title>
+<style>body{margin:0;padding:16px;font:15px/1.4 system-ui,sans-serif;background:#f4eee9;color:#2d2226}main{max-width:560px;margin:0 auto}article{background:#fff;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 3px 10px #0002}img{max-width:100%;border-radius:8px}p{white-space:pre-wrap;overflow-wrap:anywhere}button{border:0;border-radius:999px;padding:11px 16px;margin:4px 6px 0 0;font-weight:700;cursor:pointer}.y{background:#2e9e5b;color:#fff}.n{background:#d9435c;color:#fff}</style></head>
+<body><main><h1>Проверка стены</h1><p id="m"></p><div id="l"></div></main>
+<script>
+(function(){
+var KEY=location.hash.slice(1);try{if(KEY)localStorage.setItem('wallKey',KEY);else KEY=localStorage.getItem('wallKey')||''}catch(e){}
+if(location.hash)history.replaceState(null,'',location.pathname);
+var m=document.getElementById('m'),l=document.getElementById('l'),TOYS=['🔴','🔵','🟡','⭐','🔔','❄️','❤️','🍊','🐉','🐱','🎁','🍪'],N={note:'Записка',photo:'Фото',toy:'Игрушка',bill:'Купюра'};
+function call(op,id){var d=new FormData();d.append('op',op);d.append('id',id||'');fetch('api.php?a=admin',{method:'POST',headers:{'X-Wall-Key':KEY},body:d}).then(function(r){return r.json()}).then(function(r){if(!r.ok){m.textContent=r.error+'. Откройте страницу по своей секретной ссылке.';l.innerHTML='';return}show(r.items)}).catch(function(){m.textContent='Нет связи с сервером'})}
+function show(items){var w=items.filter(function(i){return!i.ok}),ok=items.filter(function(i){return i.ok});m.textContent='Ждут проверки: '+w.length+'. На стене: '+ok.length+'.';l.innerHTML='';w.concat(ok).forEach(function(i){var a=document.createElement('article');function add(t,x){var e=document.createElement(t);e.textContent=x;a.appendChild(e);return e}
+ add('b',(i.ok?'✅ ':'⏳ ')+N[i.type]+(i.type==='toy'?' '+TOYS[i.toy]:'')+' · '+i.name+' · '+new Date(i.t*1000).toLocaleString('ru-RU'));if(i.text)add('p',i.text);
+ if(i.img){var im=add('img','');fetch('api.php?a=img&id='+i.id,{headers:{'X-Wall-Key':KEY},cache:'no-store'}).then(function(r){return r.blob()}).then(function(b){im.src=URL.createObjectURL(b)})}
+ var box=add('div','');function btn(t,c,op){var b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=function(){if(op!=='delete'||confirm('Удалить насовсем?'))call(op,i.id)};box.appendChild(b)}
+ i.ok?btn('Снять со стены','','hide'):btn('Повесить на стену','y','approve');btn('Удалить','n','delete');l.appendChild(a)})}
+call('list');setInterval(function(){if(!document.hidden)call('list')},60000);
+})();
+</script></body></html>
