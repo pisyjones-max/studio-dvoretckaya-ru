@@ -113,6 +113,7 @@ footer{margin-top:0!important}.side.fl{position:absolute;width:150px;opacity:.28
 @media(min-width:768px){.pics{grid-template-columns:repeat(4,1fr)}.pics img:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}}
 .g .c:before{background:radial-gradient(circle at 35% 35%,#ffeac0,#e2a24e 55%,#8a5426)}
 </style>
+<style>.opt{max-width:560px;margin:0 auto .7rem;text-align:center}.opt .pal{margin:.4rem 0}.opt [hidden]{display:none!important}#szl{display:block;color:#ffe3ad}#cnt{gap:.35rem}#cnt .t{padding:0 .65rem;font-size:.85rem}#szl>span{display:flex;align-items:center;justify-content:center;gap:12px;min-height:46px}#psz{width:100%;max-width:300px;min-height:36px;accent-color:#c2828f}.dw{width:42px;display:flex;justify-content:center;flex:none}#pdot{display:block;border-radius:50%;background:#c2828f}</style>
 </head>
 <body class="bg-gray-50 text-gray-800">
 <header class="site-header">
@@ -268,19 +269,26 @@ function each(cx,cy,R,f){for(var y=Math.max(0,cy-R|0);y<Math.min(H,cy+R+1);y++)f
 /* палец сдвигает песок из середины в валик по краям */
 function wipe(cx,cy,r){var moved=0,rim=[],sum=0;each(cx,cy,r*1.45,function(i,q){q*=1.45;if(q<1){var m=S[i]*Math.min(1,(1-q)*3.2)*.85;S[i]-=m;moved+=m}else if(q<1.45){var w=1-Math.abs(q-1.2)/.25;if(w>0){rim.push(i,w);sum+=w}}});for(var k=0;k<rim.length;k+=2)S[rim[k]]=Math.min(2.2,S[rim[k]]+moved*.8*rim[k+1]/sum);dirty=true}
 function pour(cx,cy,r,n){for(var k=0;k<n;k++){var a=Math.random()*6.283,d=Math.abs(Math.random()+Math.random()-1)*r,X=cx+Math.cos(a)*d|0,y=cy+Math.sin(a)*d|0;if(X>0&&y>0&&X<W-1&&y<H-1){var i=y*W+X;S[i]+=.3;S[i+1]+=.13;S[i-1]+=.13;S[i+W]+=.13;S[i-W]+=.13}}dirty=true}
-function nails(cx,cy,ux,uy){for(var k=-2;k<=2;k++)wipe(cx-uy*k*15,cy+ux*k*15,4.5)}
-var TOOLS=[['finger','☝ Палец','Тонкие линии: рисуйте, как пальцем по столу.'],['palm','✋ Ладонь','Широко расчищайте свет: небо, луна, сугробы.'],['nails','🖐 Пять пальцев','Волны, ветер и лапы ёлки одним движением.'],['pour','⏳ Сыпать','Держите и ведите: песок сыплется из руки.']],tool='finger';
-function stroke(a,b){var L2=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L2/(tool==='palm'?6:tool==='pour'?3.5:1.6))),ux=(b[0]-a[0])/(L2||1),uy=(b[1]-a[1])/(L2||1);for(var k=1;k<=n;k++){var X=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;if(tool==='finger')wipe(X,y,8);else if(tool==='palm')wipe(X,y,32);else if(tool==='nails')nails(X,y,ux,uy);else pour(X,y,12,22)}}
+function nails(cx,cy,ux,uy){var g=press1*1.9;for(var k=-2;k<=2;k++)wipe(cx-uy*k*g,cy+ux*k*g,Math.max(2,press1*.56))}
+var TOOLS=[['finger','☝ Пальцы','Выберите, сколько пальцев и как сильно нажимать. Короткое касание оставляет точки, например снег.'],['palm','✋ Ладонь','Широко расчищайте свет: небо, луна, сугробы.'],['nails','🖐 Пять пальцев','Волны, ветер и лапы ёлки одним движением.'],['pour','⏳ Сыпать','Выберите, сколько песка взять. Коснитесь или держите и ведите.']],tool='finger';
+function stroke(a,b){var L2=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L2/(tool==='palm'?6:tool==='pour'?3.5:1.6))),ux=(b[0]-a[0])/(L2||1),uy=(b[1]-a[1])/(L2||1);for(var k=1;k<=n;k++){var X=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;if(tool==='finger')fingers(X,y,ux,uy);else if(tool==='palm')wipe(X,y,press1*4);else if(tool==='nails')nails(X,y,ux,uy);else pour(X,y,HAND[hand][1],HAND[hand][2])}}
+var press1=8,count=1,HAND=[['🤏 Щепотка',5,8,22,55],['⏳ Струйка',12,22,45,60],['✊ Горсть',26,60,130,420],['🙌 Две горсти',48,130,300,1400]],hand=1;
+function fingers(X,y,ux,uy){var gap=press1*2.3+4;for(var k=0;k<count;k++){var o=(k-(count-1)/2)*gap;wipe(X-uy*o,y+ux*o,press1)}}
 function keep(){hist.push(S.slice());if(hist.length>10)hist.shift()}
-var last=null,timer=null,playing=0;
+var last=null,timer=null,playing=0,dotAt=null;
 function pos(e){var b=c.getBoundingClientRect();return[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
 function stop(){playing++}
-c.addEventListener('pointerdown',function(e){stop();keep();last=pos(e);c.setPointerCapture(e.pointerId);if(tool==='pour'){clearInterval(timer);timer=setInterval(function(){if(last)pour(last[0],last[1],10,45)},30)}else stroke(last,[last[0]+.5,last[1]])});
-c.addEventListener('pointermove',function(e){if(!last)return;var p=pos(e);stroke(last,p);last=p});
-function up(){last=null;clearInterval(timer)}c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+c.addEventListener('pointerdown',function(e){stop();keep();last=pos(e);c.setPointerCapture(e.pointerId);if(tool==='pour'){clearInterval(timer);var h=HAND[hand];pour(last[0],last[1],h[1],h[4]);var t0=Date.now();timer=setInterval(function(){if(last&&Date.now()-t0>220)pour(last[0],last[1],h[1],h[3])},30)}else dotAt=last});
+c.addEventListener('pointermove',function(e){if(!last)return;var p=pos(e);if(dotAt){if(Math.hypot(p[0]-dotAt[0],p[1]-dotAt[1])<4)return;dotAt=null}stroke(last,p);last=p});
+function up(){if(dotAt&&last&&tool!=='pour')stroke(dotAt,[dotAt[0],dotAt[1]-.5]);dotAt=null;last=null;clearInterval(timer)}c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
 function btn(box,text,fn){var b=document.createElement('button');b.type='button';b.className='t';b.textContent=text;b.onclick=fn;document.getElementById(box).appendChild(b);return b}
 function press(b){b.parentNode.querySelectorAll('button').forEach(function(y){y.setAttribute('aria-pressed',y===b)})}
-TOOLS.forEach(function(t){var b=btn('tools',t[1],function(){tool=t[0];document.getElementById('hint').textContent=t[2];press(b)});if(t[0]==='finger')b.click()});
+var opt=document.createElement('div');opt.className='opt';opt.innerHTML='<div class="pal" id="cnt"></div><div class="pal" id="hand"></div><label id="szl"><b>Размер нажатия</b><span><input type="range" id="psz" min="2" max="24" value="8"><span class="dw"><i id="pdot"></i></span></span></label>';
+document.getElementById('hint').after(opt);
+[1,2,3,4].forEach(function(n){var b=btn('cnt',n+(n>1?' пальца':' палец'),function(){count=n;press(b)});if(n===1)b.click()});
+HAND.forEach(function(h,i){var b=btn('hand',h[0],function(){hand=i;press(b)});if(i===1)b.click()});
+var psz=document.getElementById('psz');function psize(){press1=+psz.value;var d=Math.round(4+press1*1.5);var q=document.getElementById('pdot');q.style.width=q.style.height=d+'px'}psz.oninput=psize;psize();
+TOOLS.forEach(function(t){var b=btn('tools',t[1],function(){tool=t[0];document.getElementById('hint').textContent=t[2];press(b);document.getElementById('cnt').hidden=tool!=='finger';document.getElementById('hand').hidden=tool!=='pour';document.getElementById('szl').hidden=tool==='pour'});if(t[0]==='finger')b.click()});
 LIGHTS.forEach(function(l){var b=btn('light','',function(){light=l[1];dirty=true;press(b)});b.className='';b.style.background='rgb('+l[1]+')';b.setAttribute('aria-label',l[0]);b.title=l[0];if(l===LIGHTS[0])b.setAttribute('aria-pressed','true')});
 /* «художник рисует»: зимний сюжет появляется на глазах */
 function scene(){var P=[];function dot(x,y,r){P.push([x,y,r])}function line(a,b,d,e,r){var n=Math.ceil(Math.hypot(d-a,e-b)/1.4);for(var k=0;k<=n;k++)dot(a+(d-a)*k/n,b+(e-b)*k/n,r)}
