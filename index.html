@@ -859,8 +859,7 @@ body.menu-open{overflow:hidden}
       g.textAlign='center';g.fillStyle='#ffe3ad';g.font='30px sans-serif';g.fillText('Студия Ольги Дворецкой · Раменское',540,1862);g.font='26px sans-serif';g.fillText('studio.dvoretckaya.ru',540,1900);
       show(o)};
     im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(copy))}
-  function show(o){var u=o.toDataURL('image/jpeg',.9),d=sheet('<img alt="Ваша открытка"><p>На телефоне можно нажать на открытку и удерживать, чтобы сохранить</p><div class="nyr"><a download="moya-elka.jpg">Скачать</a><button type="button" data-x>Закрыть</button></div>');d.querySelector('img').src=u;d.querySelector('a').href=u;d.querySelector('[data-x]').onclick=function(){d.remove()};
-    o.toBlob(function(bl){try{var file=new File([bl],'moya-elka.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[file]})){var s=el('<button type="button">📤 Поделиться</button>');s.onclick=function(){navigator.share({files:[file]}).catch(function(){})};d.querySelector('.nyr').prepend(s)}}catch(e){}},'image/jpeg',.9)}
+  function show(o){var u=o.toDataURL('image/jpeg',.9),d=sheet('<img alt="Ваша открытка"><p>На телефоне можно нажать на открытку и удерживать, чтобы сохранить</p><div class="nyr"><a download="moya-elka.jpg">Скачать</a><button type="button" data-x>Закрыть</button></div>');d.querySelector('img').src=u;d.querySelector('a').href=u;d.querySelector('[data-x]').onclick=function(){d.remove()};}
 })();
 </script>
 </section>
@@ -2359,5 +2358,6 @@ addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd)}
 })();
 </script>
 <a id="hubbtn" href="/hub/" rel="nofollow">Хаб</a>
+<script src="/js/share.js" defer></script>
 </body>
 </html>
