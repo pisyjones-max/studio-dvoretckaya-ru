@@ -1,56 +1,59 @@
-/* «Украсьте студию к Новому году»: общий счётчик заданий на всех страницах.
-   Прогресс и уменьшенные копии работ хранятся только в браузере посетителя. */
+/* Новогодняя история: кот иногда заглядывает и просит помочь украсить студию.
+   Всё делается одним-двумя касаниями прямо на странице; украшения остаются под шапкой.
+   Не реагируют — кот не пристаёт. Прогресс хранится только в браузере посетителя. */
 (function(){
 if(new Date()>new Date('2027-01-15T00:00:00+03:00'))return;
-var KEY='studioQuest',mem=null,path=location.pathname,home=path==='/'||path==='/index.html';
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||mem||{}}catch(e){return mem||{}}}
-function save(s){mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-var TASKS=[['visit','🚪','Заглянуть в студию',null,null],
-['garland','💡','Повесить упавшую гирлянду','/?quest=garland','Уронить и повесить'],
-['tree','🎄','Нарядить ёлку: 5 игрушек','/#newyear','К ёлке'],
-['ball','🔴','Найти шар, который укатился на страницу цен','/ceny/','Искать'],
-['ebru','🎨','Сделать эбру и нажать «Готово»: лист повесим на стену','/napravleniya/ebru/#play','Рисовать'],
-['sand','❄️','Нарисовать на песке и сохранить: картину поставим на окно','/napravleniya/pesok/#play','К песку']];
-function goal(n,p){try{if(window.ym&&window.YM_ID)ym(window.YM_ID,'reachGoal',n,p)}catch(e){}}
-function count(s){return TASKS.filter(function(t){return s[t[0]]}).length}
+var path=location.pathname;if(/napravleniya|stena/.test(path))return;
+var home=path==='/'||path==='/index.html',KEY='kotStory',mem={},header=document.querySelector('header');if(!header)return;
+var SHOW=new Date()<new Date('2026-12-13T17:00:00+03:00');
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||mem}catch(e){return mem}}
+function save(k,v){var s=load();s[k]=v;mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function goal(n){try{if(window.ym&&window.YM_ID)ym(window.YM_ID,'reachGoal',n)}catch(e){}}
 var css=document.createElement('style');
-css.textContent='#sq-pill{position:fixed;left:12px;bottom:132px;z-index:850;border:2px solid #ffd36b;border-radius:999px;background:#2b2247;color:#fff;font:700 13px/1 Montserrat,system-ui,sans-serif;min-height:40px;padding:0 13px;cursor:pointer;box-shadow:0 6px 18px #0004}#sq-pill.pop{animation:sqpop .8s ease 2}@keyframes sqpop{40%{transform:scale(1.18)}}'+
-'#sq-t{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:2000;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:#2b2247;color:#fff;border:2px solid #ffd36b;border-radius:16px;padding:10px 16px;text-align:center;font:600 14px/1.4 Montserrat,system-ui,sans-serif;box-shadow:0 10px 30px #0006;cursor:pointer}'+
-'#sq-d{position:fixed;inset:0;z-index:2100;background:#140f24e8;overflow:auto;padding:14px;box-sizing:border-box}#sq-d .in{max-width:520px;margin:0 auto;background:#fffaf3;color:#4a2a3a;border-radius:22px;padding:14px;font:500 14px/1.4 Montserrat,system-ui,sans-serif}#sq-d h2{margin:4px 0 10px;font-size:1.25rem;text-align:center;line-height:1.25}#sq-d svg{display:block;width:100%;height:auto;border-radius:14px}#sq-d ul{list-style:none;margin:10px 0 0;padding:0}#sq-d li{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #eadbd4}#sq-d li span{flex:1}#sq-d li.ok span{opacity:.55;text-decoration:line-through}#sq-d a.b,#sq-d button{flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;min-height:38px;padding:0 13px;background:#c2828f;color:#fff;font-weight:700;text-decoration:none;cursor:pointer}#sq-d .x{width:100%;margin-top:10px;background:#f1e3e6;color:#7d4458}#sq-d .big{display:flex;margin-top:10px;min-height:48px}'+
-'#sq-ball{position:fixed;z-index:860;right:-6px;bottom:38%;width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer;animation:sqroll 1.6s ease-out}@keyframes sqroll{from{transform:translateX(140px) rotate(540deg)}}';
+css.textContent='#kot{position:fixed;left:0;bottom:128px;z-index:870;width:92px;height:104px;border:0;background:none;padding:0;cursor:pointer;translate:-68px 0;rotate:14deg;transition:translate .6s cubic-bezier(.3,1.5,.5,1),rotate .6s}#kot.in{translate:2px 0;rotate:0deg}#kot svg{display:block}#kot .tail{transform-origin:62px 92px;animation:kt 2.4s ease-in-out infinite}@keyframes kt{50%{transform:rotate(16deg)}}#kot .eyes{transform-origin:46px 44px;animation:kb 4s infinite}@keyframes kb{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}'+
+'#kot-say{position:fixed;left:92px;bottom:150px;z-index:871;box-sizing:border-box;max-width:min(268px,calc(100vw - 104px));background:#fffaf3;color:#4a2a3a;border-radius:18px 18px 18px 4px;padding:11px 30px 12px 14px;font:600 14px/1.35 Montserrat,system-ui,sans-serif;box-shadow:0 10px 30px #0005;animation:ks .35s cubic-bezier(.2,1.6,.4,1)}@keyframes ks{from{opacity:0;scale:.7}}#kot-say .r{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}#kot-say .r>*{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;min-height:40px;padding:0 15px;background:#c2828f;color:#fff;font:700 13px Montserrat,system-ui,sans-serif;text-decoration:none;cursor:pointer}#kot-say .r>.c{width:40px;padding:0;border:3px solid #fff;box-shadow:0 2px 8px #0004}#kot-say .x{position:absolute;right:2px;top:0;width:32px;height:32px;border:0;background:none;color:#9b7f88;font-size:20px;cursor:pointer}'+
+'.kot-ball,.kot-pin{position:fixed;z-index:865;border:0;background:none;padding:0;cursor:pointer;width:62px;height:62px}.kot-ball{animation:kbob 1.1s ease-in-out infinite alternate}@keyframes kbob{to{translate:0 -12px;rotate:12deg}}.kot-pin:after{content:"📍";font-size:28px;line-height:44px;display:block;width:44px;height:44px;margin:9px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 0 #ffd36baa;animation:kp 1.2s infinite}@keyframes kp{to{box-shadow:0 0 0 16px #ffd36b00}}'+
+'#kot-dec{position:absolute;left:0;right:0;top:100%;height:0;pointer-events:none}#kot-dec>*{position:absolute;top:0}#kot-dec .bl{width:30px;margin-left:-15px;transform-origin:50% 0;animation:ksw 3s ease-in-out infinite alternate}@keyframes ksw{from{rotate:-7deg}to{rotate:7deg}}#kot-dec .fl{animation:kfl .6s ease-out}@keyframes kfl{from{clip-path:inset(0 100% 0 0)}}';
 document.head.appendChild(css);
-var pill=document.createElement('button');pill.type='button';pill.id='sq-pill';document.body.appendChild(pill);pill.onclick=open;
-function draw(){var s=load();var small=innerWidth<480,n=count(s),all=n===TASKS.length;pill.textContent=all?(small?'🏆 6/6':'🏆 Студия украшена'):(small?'🏠 ':'🏠 Украсьте студию ')+n+'/'+TASKS.length;pill.setAttribute('aria-label','Украсьте студию: '+n+' из '+TASKS.length)}
-function toast(t){var o=document.getElementById('sq-t');if(o)o.remove();var d=document.createElement('div');d.id='sq-t';d.setAttribute('role','status');d.textContent=t;d.onclick=function(){d.remove();open()};document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
-function done(id,extra){var s=load(),first=!s[id];s[id]=extra||s[id]||1;save(s);draw();if(!first)return;var n=count(s);goal('quest_step',{step:id});if(n===TASKS.length)goal('quest_done');pill.classList.add('pop');
- toast(n===TASKS.length?'🎉 Студия украшена полностью! Нажмите, чтобы посмотреть':'✅ Студия украшается: '+n+' из '+TASKS.length+'. Нажмите, чтобы посмотреть')}
-function room(s){var h='<svg viewBox="0 0 400 260" role="img" aria-label="Ваша студия"><rect width="400" height="260" fill="#f3dfd3"/><rect y="205" width="400" height="55" fill="#a8765a"/><path d="M0,220H400M0,240H400" stroke="#8f6149"/>';
- h+='<rect x="26" y="52" width="110" height="105" rx="6" fill="#26335c" stroke="#fff" stroke-width="7"/><path d="M81,52V157M26,104H136" stroke="#fff" stroke-width="4"/>';
- if(s.sand)h+=typeof s.sand==='string'?'<image href="'+s.sand+'" x="36" y="68" width="90" height="72" preserveAspectRatio="xMidYMid slice"/><rect x="36" y="68" width="90" height="72" fill="none" stroke="#ffd36b" stroke-width="3"/>':'<text x="81" y="118" font-size="44" text-anchor="middle">❄️</text>';
- h+='<rect x="166" y="62" width="100" height="78" fill="#fff" stroke="#8a5a3a" stroke-width="6"/>';
- h+=typeof s.ebru==='string'?'<image href="'+s.ebru+'" x="170" y="66" width="92" height="70" preserveAspectRatio="xMidYMid slice"/>':'<text x="216" y="107" font-size="12" text-anchor="middle" fill="#b59a8c">ваше эбру</text>';
- if(s.garland){h+='<path d="M0,10Q50,44 100,14Q150,48 200,14Q250,48 300,14Q350,44 400,10" fill="none" stroke="#1f5c43" stroke-width="3"/>';for(var i=1;i<20;i++){var x=i*20,y=14+Math.abs(Math.sin(i*Math.PI/5))*17;h+='<ellipse cx="'+x+'" cy="'+(y+7)+'" rx="4" ry="6.5" fill="'+['#ff5f6d','#ffd23f','#4fd1ff','#7dff9a','#c48bff'][i%5]+'"/>'}}
- h+='<rect x="320" y="200" width="14" height="26" fill="#6b4a38"/><path d="M327,70L362,125H344L376,170H354L388,210H266L300,170H278L310,125H292Z" fill="#2e7355"/>';
- if(s.tree)h+='<path d="M327,52l5,12 13,1-10,9 3,13-11-7-11,7 3-13-10-9 13-1Z" fill="#ffd36b"/>'+[[318,112,'#ff5f6d'],[340,145,'#ffd23f'],[305,160,'#4fd1ff'],[352,190,'#c48bff'],[300,195,'#ff9f4a'],[330,178,'#fff']].map(function(b){return'<circle cx="'+b[0]+'" cy="'+b[1]+'" r="7" fill="'+b[2]+'"/>'}).join('');
- if(s.ball)h+='<circle cx="210" cy="222" r="17" fill="#d9435c"/><rect x="204" y="201" width="12" height="7" fill="#f3c453"/><circle cx="204" cy="216" r="5" fill="#fff" opacity=".6"/>';
- h+='<path d="M44,205h60l-8,35H52Z" fill="#9b7bd4"/><path d="M60,205L48,170M74,205V162M88,205L102,172" stroke="#7a553f" stroke-width="5"/><circle cx="47" cy="168" r="6" fill="#e8668a"/><circle cx="74" cy="160" r="6" fill="#6cc5d9"/><circle cx="103" cy="170" r="6" fill="#f6c453"/>';
- return h+'</svg>'}
-function open(){var old=document.getElementById('sq-d');if(old)old.remove();var s=load(),all=count(s)===TASKS.length,d=document.createElement('div');d.id='sq-d';d.className='ym-hide-content';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
- d.innerHTML='<div class="in"><h2>'+(all?'🎉 Ваша студия готова к празднику!':'Помогите украсить студию к Новому году')+'</h2>'+room(s)+'<ul>'+TASKS.map(function(t){var ok=s[t[0]];return'<li class="'+(ok?'ok':'')+'"><b>'+(ok?'✅':t[1])+'</b><span>'+t[2]+'</span>'+(!ok&&t[3]?'<a class="b" data-t="'+t[0]+'" href="'+t[3]+'">'+t[4]+'</a>':'')+'</li>'}).join('')+'</ul>'+(all?'<a class="b big" href="/#contact">Приходите посмотреть на настоящую: записаться</a>':'')+'<a class="b big" style="background:#a65b45" href="/stena/">📌 Стена студии: что оставили гости</a><button type="button" class="x">Закрыть</button></div>';
- document.body.appendChild(d);goal('quest_open');
- function shut(){d.remove()}d.querySelector('.x').onclick=shut;d.onclick=function(e){if(e.target===d)shut();var a=e.target.closest('a');if(!a)return;shut();if(a.dataset.t==='garland'&&home){e.preventDefault();scrollTo({top:0,behavior:'smooth'});if(window.dropGarland)window.dropGarland();else done('garland')}}}
-window.Studio={done:done,open:open};
-if(!load().visit){var s=load();s.visit=1;save(s)}draw();
-if(home){
- if(/[?&]quest=garland/.test(location.search))setTimeout(function(){window.dropGarland?window.dropGarland():done('garland')},1200);
- var nyo=document.getElementById('nyo');if(nyo){var chk=function(){if(nyo.children.length>=5&&!load().tree)done('tree')};new MutationObserver(chk).observe(nyo,{childList:true});chk()}
-}
-/* шар на странице цен */
-if(path.indexOf('/ceny')===0&&!load().ball){var shown=false,show=function(){if(shown||scrollY<Math.min(500,(document.documentElement.scrollHeight-innerHeight)*.4))return;shown=true;removeEventListener('scroll',show);
- var b=document.createElement('button');b.type='button';b.id='sq-ball';b.setAttribute('aria-label','Ёлочный шар. Поднять');b.innerHTML='<svg viewBox="-30 -34 60 64" width="64" height="64"><rect x="-8" y="-30" width="16" height="9" rx="2" fill="#f3c453"/><circle r="24" fill="#d9435c"/><path d="M-23,-5Q0,8 23,-5" stroke="#ffe3ad" stroke-width="5" fill="none"/><circle cx="-9" cy="-10" r="6" fill="#fff" opacity=".7"/></svg>';b.onclick=function(){b.remove();done('ball')};document.body.appendChild(b)};addEventListener('scroll',show,{passive:true});setTimeout(function(){if(document.documentElement.scrollHeight<innerHeight+300){shown=false;scrollY;show()}},3000)}
-/* работы из эбру и песка попадают на стену и на окно */
-var kind=path.indexOf('/ebru')>-1?'ebru':path.indexOf('/pesok')>-1?'sand':null;
-if(kind)new MutationObserver(function(l){l.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1||!n.matches('.sheet'))return;var img=n.querySelector('img');if(!img)return;
- function keep(){var c=document.createElement('canvas');c.width=240;c.height=Math.round(240*img.naturalHeight/img.naturalWidth)||180;var u=1;try{c.getContext('2d').drawImage(img,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',.75)}catch(e){}var s=load();if(s[kind]){s[kind]=u;save(s)}else done(kind,u)}
- img.complete&&img.naturalWidth?keep():img.addEventListener('load',keep,{once:true})})})}).observe(document.body,{childList:true});
+var dec=document.createElement('div');dec.id='kot-dec';dec.setAttribute('aria-hidden','true');header.appendChild(dec);
+var C=['#d9435c','#4fa8d8','#f3b62b','#2e9e5b','#9b7bd4'];
+function ball(col,len){return'<svg viewBox="0 0 30 '+(len+34)+'" width="30" height="'+(len+34)+'"><path d="M15,0V'+len+'" stroke="#9a8a80"/><rect x="11" y="'+len+'" width="8" height="6" rx="1" fill="#f3c453"/><circle cx="15" cy="'+(len+18)+'" r="13" fill="'+col+'"/><circle cx="10" cy="'+(len+13)+'" r="3.5" fill="#fff" opacity=".7"/></svg>'}
+function addBall(i){var d=document.createElement('div');d.className='bl';d.style.left=[7,93,80][i]+'%';d.style.animationDelay=-i+'s';d.innerHTML=ball(C[i],[16,24,8][i]);dec.appendChild(d)}
+function addFlags(i){var d=document.createElement('div');d.className='fl';d.style.left=i*50+'%';d.style.width='50%';var h='<svg viewBox="0 0 200 40" width="100%" height="30" preserveAspectRatio="none"><path d="M0,2Q100,22 200,2" fill="none" stroke="#8a6a5a" stroke-width="1.5"/>';for(var k=0;k<8;k++){var x=6+k*25,y=2+Math.sin((k+.5)/8*Math.PI)*10;h+='<path d="M'+x+','+y+'h15l-7.5,19Z" fill="'+C[(k+i)%5]+'"/>'}d.innerHTML=h+'</svg>';dec.appendChild(d)}
+function addPaint(col){var d=document.createElement('div');d.style.left=0;d.style.width='100%';d.innerHTML='<svg viewBox="0 0 400 20" width="100%" height="14" preserveAspectRatio="none"><path d="M0,0H400V5Q385,6 383,15Q380,20 376,14Q372,5 340,6Q300,5 296,12Q292,16 288,9Q260,4 200,6Q170,6 167,18Q163,22 159,14Q150,5 100,6Q70,6 66,11Q61,15 57,8Q30,4 0,6Z" fill="'+col+'"/></svg>';dec.insertBefore(d,dec.firstChild)}
+(function restore(){var s=load();if(s.paint)addPaint(s.paint);if(s.flags){addFlags(0);addFlags(1)}if(s.balls){addBall(0);addBall(1);addBall(2)}})();
+var kot=document.createElement('button');kot.type='button';kot.id='kot';kot.setAttribute('aria-label','Кот студии');
+kot.innerHTML='<svg viewBox="0 0 92 104" width="92" height="104"><path class="tail" d="M62,92C86,94 90,72 80,62" fill="none" stroke="#4a4458" stroke-width="9" stroke-linecap="round"/><ellipse cx="44" cy="84" rx="25" ry="19" fill="#4a4458"/><ellipse cx="44" cy="90" rx="12" ry="11" fill="#e9e2ee"/><path d="M16,36L17,10L36,24ZM56,24L75,10L76,36Z" fill="#4a4458"/><ellipse cx="46" cy="47" rx="33" ry="27" fill="#4a4458"/><g class="eyes"><ellipse cx="34" cy="44" rx="7.5" ry="9" fill="#ffe27a"/><ellipse cx="58" cy="44" rx="7.5" ry="9" fill="#ffe27a"/><ellipse cx="35" cy="45" rx="3" ry="6.5" fill="#17131f"/><ellipse cx="59" cy="45" rx="3" ry="6.5" fill="#17131f"/></g><path d="M42,56h8l-4,5Z" fill="#f4a9bd"/><path d="M30,60L6,55M30,65L8,69M62,60L86,55M62,65L84,69" stroke="#fff" stroke-width="1.2"/><path d="M25,25Q44,-8 70,12L66,26Q46,16 25,25Z" fill="#d9435c"/><path d="M22,26Q45,14 69,27" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="73" cy="12" r="7" fill="#fff"/></svg>';
+document.body.appendChild(kot);
+var say=null,hideT=null,nextT=null,busyStep=false,ignored=0,items=[];
+function hidden(){var a=document.activeElement;return document.hidden||document.querySelector('.nyd,.sheet,#gl-c,dialog[open]')||document.body.classList.contains('ny-play')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
+function shut(){if(say)say.remove();say=null;clearTimeout(hideT);kot.classList.remove('in')}
+function later(s){clearTimeout(nextT);nextT=setTimeout(offer,s*1000)}
+function speak(text,btns,keep){shut();kot.classList.add('in');say=document.createElement('div');say.id='kot-say';say.setAttribute('role','status');var p=document.createElement('div');p.textContent=text;say.appendChild(p);var r=document.createElement('div');r.className='r';say.appendChild(r);
+ (btns||[]).forEach(function(b){var e=document.createElement(b.href?'a':'button');if(b.href)e.href=b.href;else e.type='button';if(b.color){e.className='c';e.style.background=b.color;e.setAttribute('aria-label',b.label)}else e.textContent=b.label;e.onclick=function(){ignored=0;if(b.go)b.go();if(b.href)shut()};r.appendChild(e)});
+ var x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Не сейчас');x.onclick=function(){ignored++;shut();goal('kot_no');later(ignored>1?150:60)};say.appendChild(x);document.body.appendChild(say);
+ if(!keep)hideT=setTimeout(function(){ignored++;shut();later(ignored>1?120:45)},14000)}
+function thanks(text,step){busyStep=false;save(step,load()[step]||1);goal('kot_'+step);speak(text,[],true);if(window.nyBurst)nyBurst(innerWidth/2,innerHeight*.3,40);hideT=setTimeout(function(){shut();later(18)},3500)}
+function clearItems(){items.forEach(function(e){e.remove()});items=[]}
+function collect(step,els,each,done){busyStep=true;shut();var left=els.length;els.forEach(function(e,i){items.push(e);document.body.appendChild(e);e.onclick=function(){e.remove();each(i);if(!--left){clearTimeout(hideT);items=[];done()}}});
+ hideT=setTimeout(function(){clearItems();[].slice.call(dec.querySelectorAll(step==='balls'?'.bl':'.fl')).forEach(function(n){n.remove()});busyStep=false;ignored++;later(60)},30000)}
+var STEPS={
+ balls:function(){speak('Мяу! Я нечаянно раскатил шары 🙈 Поможешь собрать? Их три.',[{label:'Помогу!',go:function(){collect('balls',[0,1,2].map(function(i){var b=document.createElement('button');b.type='button';b.className='kot-ball';b.setAttribute('aria-label','Поднять шар');b.innerHTML=ball(C[i],6).replace('width="30"','width="62"').replace(/height="\d+"/,'height="62"');b.style.left=[8,68,38][i]+'%';b.style.top=[38,52,72][i]+'%';return b}),addBall,function(){thanks('Ура, все три! Повесил их наверху, смотри ✨','balls')})}}])},
+ flags:function(){speak('Теперь флажки! Подержи мне два гвоздика наверху?',[{label:'Давай',go:function(){var top=Math.max(0,header.getBoundingClientRect().bottom)+4;collect('flags',[0,1].map(function(i){var b=document.createElement('button');b.type='button';b.className='kot-pin';b.setAttribute('aria-label','Прибить гвоздик');b.style.top=top+'px';b.style.left=i?'calc(75% - 31px)':'calc(25% - 31px)';return b}),addFlags,function(){thanks('Красота! В студии уже пахнет праздником 🎉','flags')})}}])},
+ garland:function(){speak('Ой… кажется, гирлянда сейчас упадёт. Это не я! Поможешь повесить?',[{label:'Помогу',go:function(){shut();busyStep=false;scrollTo({top:0,behavior:'smooth'});save('asked',1);setTimeout(window.dropGarland,500)}}])},
+ paint:function(){speak('Осталось подкрасить студию. Каким цветом?',['#e8668a','#4fa8d8','#4cc47a'].map(function(c,i){return{label:['Розовым','Голубым','Зелёным'][i],color:c,go:function(){save('paint',c);addPaint(c);thanks('Мур! Мне нравится этот цвет 🎨','paint')}}}))},
+ show:function(){speak('Студия готова! 13 декабря в 17:00 здесь песочная сказка «Ёлка, Кот и Новый год». Да-да, там про меня 😼 Придёшь?',[{label:'Хочу на сказку',href:'/#event',go:function(){save('show',1);goal('kot_show_click');later(60)}}],true);save('show',1);goal('kot_show');hideT=setTimeout(function(){shut();later(60)},22000)},
+ wall:function(){speak('А как тебе у нас? Оставь след на стене студии: пару слов, фото или игрушку на общую ёлку 📌',[{label:'Оставить след',href:'/stena/',go:function(){goal('kot_wall_click')}}],true);save('wall',1);goal('kot_wall');hideT=setTimeout(function(){shut()},22000)}
+};
+function pick(){var s=load();
+ /* два раза не отозвались — не пристаём с играми, только один раз зовём на сказку и на стену */
+ var order=ignored>1?[]:['balls','flags'].concat(home&&window.dropGarland?['garland']:[],['paint']);
+ if(SHOW)order.push('show');order.push('wall');
+ return order.filter(function(k){return!s[k]})[0]}
+function offer(){if(say||busyStep)return;if(hidden()){later(8);return}var k=pick();if(!k||ignored>3)return;STEPS[k]()}
+kot.onclick=function(){if(say){shut();return}if(busyStep)return;ignored=0;clearTimeout(nextT);var k=pick();if(k){STEPS[k]();return}speak('Мур! Спасибо за помощь.',[SHOW?{label:'Сказка 13 декабря',href:'/#event'}:{label:'Записаться',href:'/#contact'},{label:'Стена студии',href:'/stena/'}])};
+/* пока открыто что-то важное, кота не видно */
+setInterval(function(){var h=!!hidden();kot.style.visibility=h?'hidden':'';if(say)say.style.visibility=h?'hidden':''},700);
+window.Studio={done:function(id){if(id!=='garland')return;var first=!load().garland;save('garland',1);if(first){goal('kot_garland');setTimeout(function(){thanks('Повесили! Без тебя я бы запутался 😹','garland')},4200)}}};
+later(home?12:15);
 })();

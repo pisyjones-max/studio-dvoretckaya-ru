@@ -9,25 +9,20 @@ function rnd(a,b){return(a+Math.random()*(b-a))*1000}
 function later(ms){clearTimeout(timer);timer=setTimeout(go,ms)}
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 ['pointerdown','keydown'].forEach(function(n){addEventListener(n,audio,{passive:true})});
-later(force?rnd(6,10):rnd(20,50));
-function busy(){var a=document.activeElement;return document.hidden||document.querySelector('.nyd,.sheet')||document.body.classList.contains('ny-play')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
+later(force?rnd(6,10):rnd(70,120));
+function busy(){var a=document.activeElement;return document.hidden||document.querySelector('.nyd,.sheet')||document.body.classList.contains('ny-play')||document.querySelector('#kot-say,.kot-ball,.kot-pin')&&!asked||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
 function goal(n){try{if(window.ym&&window.YM_ID)ym(window.YM_ID,'reachGoal',n)}catch(e){}}
 function beep(f,len,vol,type,delay){if(!ac||ac.state!=='running')return;var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)}
 function crash(){beep(110,.35,.25,'sawtooth');for(var i=0;i<9;i++)beep(1400+Math.random()*2600,.12+Math.random()*.2,.06,'triangle',Math.random()*.3)}
 function flicker(){var o=document.querySelector('#hero svg.garl');if(!o||scrollY>300)return;audio();beep(190,.25,.06,'sawtooth');o.animate([{opacity:1,translate:'0 0'},{opacity:.15},{opacity:1,translate:'0 7px'},{opacity:.2},{opacity:1,translate:'0 -2px'},{opacity:.5},{opacity:1,translate:'0 0'}],{duration:1500,easing:'ease-in-out'})}
-function cat(){if(document.getElementById('gl-cat'))return;var b=document.createElement('button');b.type='button';b.id='gl-cat';b.setAttribute('aria-label','Кот стащил игрушку. Погладить');var left=Math.random()<.5;
- b.style.cssText='position:fixed;z-index:880;bottom:'+(24+Math.random()*30|0)+'%;'+(left?'left':'right')+':0;width:104px;height:110px;border:0;background:none;padding:0;cursor:pointer';
- b.innerHTML='<svg viewBox="0 0 104 110" width="104" height="110" style="'+(left?'':'transform:scaleX(-1)')+'"><path d="M8,34L10,4L34,22ZM66,22L88,6L86,40Z" fill="#4a4458"/><ellipse cx="46" cy="50" rx="44" ry="36" fill="#4a4458"/><ellipse cx="30" cy="44" rx="10" ry="12" fill="#ffe27a"/><ellipse cx="64" cy="44" rx="10" ry="12" fill="#ffe27a"/><ellipse cx="33" cy="45" rx="4" ry="9" fill="#17131f"/><ellipse cx="67" cy="45" rx="4" ry="9" fill="#17131f"/><path d="M42,60h10l-5,6Z" fill="#f4a9bd"/><path d="M30,66L2,60M30,72L4,76M64,66L98,60M64,72L96,78" stroke="#fff" stroke-width="1.5"/><path d="M47,70v7" stroke="#d9c7a0" stroke-width="2"/><circle cx="47" cy="92" r="16" fill="#d9435c"/><circle cx="41" cy="86" r="4" fill="#fff" opacity=".7"/></svg>';
- document.body.appendChild(b);var off=(left?-1:1)*110+'px 0';
- b.animate([{translate:off},{translate:(left?-1:1)*38+'px 0',offset:.12},{translate:(left?-1:1)*38+'px 0',offset:.45},{translate:'0 0',offset:.55},{translate:'0 0',offset:.88},{translate:off}],{duration:9000,fill:'forwards'});
- var t=setTimeout(function(){b.remove()},9000);goal('cat_seen');
- b.onclick=function(){clearTimeout(t);audio();beep(720,.18,.1,'triangle');beep(540,.4,.1,'triangle',.16);goal('cat_tap');var m=document.createElement('div');m.textContent='Мяу! Шар я только посмотреть 😼';m.style.cssText='position:fixed;z-index:881;left:50%;top:30%;transform:translateX(-50%);width:max-content;max-width:90%;background:#fffaf3;color:#5a2f40;border-radius:18px;padding:12px 18px;font:700 15px Montserrat,system-ui,sans-serif;box-shadow:0 12px 34px #0006';document.body.appendChild(m);setTimeout(function(){m.remove()},2600);
-  b.getAnimations().forEach(function(a){a.cancel()});b.animate([{translate:'0 0'},{translate:'0 -30px'},{translate:off}],{duration:700,fill:'forwards'}).onfinish=function(){b.remove()}}}
 window.dropGarland=function(){skipped=0;asked=true;clearTimeout(timer);if(!active)go()};
+function storyDone(){if(!window.Studio)return true;try{return!!JSON.parse(localStorage.getItem('kotStory')||'{}').wall}catch(e){return false}}
 function go(){
  if(active)return;if(busy()){later(rnd(5,9));return}
+ /* пока кот ведёт свою историю, гирлянда сама не падает */
+ if(!asked&&!force&&!storyDone()){later(rnd(40,70));return}
  /* не каждый раз падает: иногда только мигнёт, а иногда заглянет кот */
- if(!asked&&!force){var r=Math.random();if(r<.2){flicker();later(rnd(20,50));return}if(r<.38){cat();later(rnd(30,70));return}if(skipped>=2){later(rnd(40,90));return}}
+ if(!asked&&!force){var r=Math.random();if(r<.2){flicker();later(rnd(20,50));return}if(skipped>=2){later(rnd(40,90));return}}
  var wanted=asked;asked=false;active=true;
  /* 0: слева потом справа, 1: справа потом слева, 2: вся разом, 3: только левый край, 4: только правый */
  var kind;do{kind=Math.random()*5|0}while(kind===lastKind);lastKind=kind;var partial=kind>2;
