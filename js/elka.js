@@ -47,3 +47,58 @@ var magic=document.getElementById('ny-magic'),base=magic.onclick;
 magic.onclick=function(){base.call(magic);var h=[].map.call(nyo.children,function(g){return g.innerHTML});h.sort(function(){return Math.random()-.5});[].forEach.call(nyo.children,function(g,i){g.innerHTML=h[i]});
  var on=DECOR.map(function(){return Math.random()<.65});on[3]=true;on[Math.random()<.5?1:2]=true;DECOR.forEach(function(d,i){set(d,on[i])});colour(Math.random()*PAL.length|0);salute();chime()};
 })();
+/* Музыка и режим «всё на одном экране».
+   Мелодии играет сам браузер (без аудиофайлов): Jingle Bells (Дж. Пьерпонт, 1857)
+   и «В лесу родилась ёлочка» (Л. Бекман, 1905), только инструментально. */
+(function(){
+var sec=document.getElementById('newyear'),svg=document.getElementById('nyt');if(!sec||!svg)return;
+var SONGS={jingle:{n:'🔔 Jingle',beat:.23,m:'E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5 D5 E5:4 F5 F5 F5 F5 F5 E5 E5 E5 E5 D5 D5 E5 D5:2 G5:2 E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5 D5 E5:4 F5 F5 F5 F5 F5 E5 E5 E5 G5 G5 F5 D5 C5:4 -:2'},
+ elochka:{n:'🌲 Ёлочка',beat:.27,m:'C4 A4 A4 G4 A4 F4 C4 C4 C4 A4 A4 A#4 G4 C5:3 C5 D4 D4 A#4 A#4 A4 G4 F4 F4 A4 A4 G4 A4 F4:3 -:3'}};
+var SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+var ac=null,out=null,timer=null,now=null,last='jingle';
+function tone(f,t,len,vol,type){var o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05)}
+function stop(){clearTimeout(timer);timer=null;now=null;if(out){out.disconnect();out=null}mark()}
+function play(id){stop();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return}
+ now=last=id;out=ac.createGain();out.gain.value=1;out.connect(ac.destination);var s=SONGS[id],start=ac.currentTime+.08;
+ (function loop(){var t=start;s.m.split(' ').forEach(function(x,i){var p=x.split(':'),d=(+p[1]||1)*s.beat;if(p[0]!=='-'){var n=p[0],midi=12*(+n.slice(-1)+1)+SEMI[n[0]]+(n[1]==='#'?1:0),f=440*Math.pow(2,(midi-69)/12);tone(f,t,d*1.5+.18,.13,'triangle');tone(f*2,t,d*.9+.1,.045,'sine');tone(f*3.01,t,.18,.018,'sine');if(i%4===0)tone(f/4,t,d*2,.05,'sine')}t+=d});
+   timer=setTimeout(function(){start=t;loop()},(t-ac.currentTime-.3)*1000)})();
+ mark();try{if(window.ym&&window.YM_ID)ym(window.YM_ID,'reachGoal','elka_music',{song:id})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+
+var css=document.createElement('style');
+css.textContent='#newyear.fit{box-sizing:border-box;height:calc(100vh - var(--hh,70px));height:calc(100svh - var(--hh,70px));min-height:520px;padding:.4rem .5rem .6rem;display:flex;flex-direction:column;scroll-margin-top:var(--hh,70px)}'+
+'.fit .nyw{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:.35rem}.fit h2.section-title{font-size:clamp(1.15rem,3.6vh,2rem);margin:0;line-height:1.2}'+
+'.fit .nys{flex:1;min-height:0;max-width:none;width:100%;margin:0}.fit #nyt{display:block;width:100%;height:100%}.fit #nym{margin:0;font-size:.82rem;line-height:1.2;min-height:1.2em}'+
+'.nytabs,.nybar{display:flex;gap:.3rem;justify-content:center;flex:none}.nytabs button{flex:1;max-width:9rem;min-height:36px;border:0;border-radius:12px 12px 0 0;background:#ffffff1f;color:#fdf1d8;font-weight:700;font-size:.7rem;white-space:nowrap;padding:0 .15rem;cursor:pointer}@media(max-width:420px){.nytabs button{font-size:.66rem;letter-spacing:-.01em}#newyear.fit .nybar button{font-size:.62rem;letter-spacing:-.02em}}.nytabs button[aria-selected=true]{background:#ffe3ad;color:#4a2a3a}'+
+'.nypan{flex:none;margin-top:-.35rem;background:#ffffff14;border-radius:0 0 14px 14px;border-top:2px solid #ffe3ad}#newyear.fit .nypan>div{display:flex;flex-wrap:nowrap;gap:.4rem;overflow-x:auto;margin:0;padding:7px;height:62px;box-sizing:border-box;align-items:center;justify-content:safe center;scrollbar-width:thin;-webkit-overflow-scrolling:touch}#newyear.fit .nypan>div[hidden]{display:none}'+
+'#newyear.fit .nypan>div>*{flex:none;white-space:nowrap}#newyear.fit .nypan button,#newyear.fit .nypan a{min-height:46px}#newyear.fit #nyk button{width:46px;height:46px;min-width:46px;padding:5px}.nypan a{display:inline-flex;align-items:center;border-radius:999px;background:#fff;color:#7d4458;font-weight:700;padding:0 .9rem;font-size:.9rem}'+
+'#newyear.fit .nybar{margin:0;flex-wrap:nowrap}#newyear.fit .nybar button{flex:1;min-width:0;max-width:9rem;min-height:52px;padding:2px;border-radius:14px;font-size:.72rem;line-height:1.15}.nybar button i{display:block;font-style:normal;font-size:1.25rem}'+
+'body.ny-play .ny-away{opacity:0!important;pointer-events:none!important}';
+document.head.appendChild(css);
+var w=sec.querySelector('.nyw'),h2=w.querySelector('h2'),intro=w.querySelector('.nyp'),toys=document.getElementById('nyk'),stage=sec.querySelector('.nys'),msg=document.getElementById('nym'),rows=w.querySelectorAll('.nyr.dc'),deco=rows[0],fun=rows[1],bar=document.getElementById('ny-light').parentNode,link=w.querySelector('.nyl');
+if(!deco||!fun)return;
+[].slice.call(w.children).forEach(function(c){if(c.tagName==='P'&&c!==msg&&c!==link&&c!==intro)c.remove()});
+if(intro)intro.remove();
+var music=document.createElement('div');music.className='nyr dc';
+function btn(box,t,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;box.appendChild(b);return b}
+var sb={};Object.keys(SONGS).forEach(function(k){sb[k]=btn(music,SONGS[k].n,function(){now===k?stop():play(k)})});btn(music,'⏹ Тишина',stop);
+if(link){var a=link.querySelector('a');if(a){a.textContent='🎨 Эбру онлайн';fun.appendChild(a)}link.remove()}
+var tabs=document.createElement('div');tabs.className='nytabs';tabs.setAttribute('role','tablist');var pan=document.createElement('div');pan.className='nypan';
+[['🎄 Игрушки',toys],['🎀 Украшения',deco],['✨ Чудеса',fun],['🎵 Музыка',music]].forEach(function(t,i){pan.appendChild(t[1]);t[1].hidden=!!i;var b=btn(tabs,t[0],function(){[].forEach.call(pan.children,function(c){c.hidden=c!==t[1]});[].forEach.call(tabs.children,function(y){y.setAttribute('aria-selected',y===b)})});b.setAttribute('role','tab');b.setAttribute('aria-selected',!i)});
+bar.className='nyr nybar';
+function face(b,icon,text){b.innerHTML='<i>'+icon+'</i>'+text}
+var light=document.getElementById('ny-light'),oldL=light.onclick;
+function lf(){face(light,'💡',sec.classList.contains('lit')?'Горят':'Огни')}
+new MutationObserver(lf).observe(sec,{attributes:true,attributeFilter:['class']});light.onclick=function(){oldL.call(light);lf()};
+new MutationObserver(function(){if(!light.querySelector('i'))lf()}).observe(light,{childList:true});lf();
+face(document.getElementById('ny-magic'),'✨','Волшебно');face(document.getElementById('ny-undo'),'↩','Отменить');face(document.getElementById('ny-card'),'💌','Открытка');
+var mb=document.createElement('button');mb.type='button';mb.id='ny-music';bar.insertBefore(mb,document.getElementById('ny-undo'));mb.onclick=function(){now?stop():play(last)};
+function mark(){if(mb){face(mb,now?'⏸':'🎵',now?'Стоп':'Музыка');mb.setAttribute('aria-pressed',!!now)}Object.keys(sb||{}).forEach(function(k){sb[k].setAttribute('aria-pressed',now===k)})}
+mark();
+[h2,stage,msg,tabs,pan,bar].forEach(function(e){w.appendChild(e)});
+sec.classList.add('fit');if(!document.getElementById('nyo').children.length)msg.textContent='Листайте игрушки ↔ и касайтесь веток 🎄';
+function head(){var h=document.querySelector('header');sec.style.setProperty('--hh',(h?h.offsetHeight:0)+'px')}
+head();addEventListener('resize',head);addEventListener('scroll',head,{passive:true});
+/* пока ёлка на экране, плавающие кнопки не закрывают управление */
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){var on=e[0].intersectionRatio>.6;if(on)[].forEach.call(document.querySelectorAll('body *'),function(n){if(sec.contains(n)||n.closest('header,.nyd'))return;var s=getComputedStyle(n);if(s.position!=='fixed')return;var r=n.getBoundingClientRect();if(r.width&&r.width<320&&r.height<400&&r.top>innerHeight*.35)n.classList.add('ny-away')});document.body.classList.toggle('ny-play',on)},{threshold:[0,.6,.9]}).observe(sec);
+})();
