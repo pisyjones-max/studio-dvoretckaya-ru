@@ -1,23 +1,25 @@
-/* «Ой, гирлянда упала!» — маленькая игра на главной: повесьте гирлянду обратно.
-   Показывается не чаще раза в сутки; ?garland=1 в адресе запускает сразу. */
+/* «Эй, гирлянда упала!»: время от времени гирлянда на главной неожиданно срывается,
+   каждый раз по-разному. ?garland=1 в адресе ускоряет первое падение (для проверки). */
 (function(){
-var force=/[?&]garland=1/.test(location.search),KEY='garlandDay',today=new Date().toDateString();
+var force=/[?&]garland=1/.test(location.search);
 if(new Date()>new Date('2027-01-15T00:00:00+03:00'))return;
-if(!force){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(localStorage.getItem(KEY)===today)return}catch(e){}}
-var ac=null,timer=null,started=false;
+if(!force&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var ac=null,timer=null,active=false,skipped=0,lastKind=-1;
+function rnd(a,b){return(a+Math.random()*(b-a))*1000}
+function later(ms){clearTimeout(timer);timer=setTimeout(go,ms)}
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
-function arm(){if(timer||started)return;timer=setTimeout(go,force?600:6000)}
-['pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){if(!started){audio();arm()}},{passive:true})});
-addEventListener('scroll',arm,{passive:true,once:true});
-if(force)arm();else setTimeout(arm,9000);
+['pointerdown','keydown'].forEach(function(n){addEventListener(n,audio,{passive:true})});
+later(force?rnd(6,10):rnd(20,50));
 function busy(){var a=document.activeElement;return document.hidden||document.querySelector('.nyd,.sheet')||document.body.classList.contains('ny-play')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
 function goal(n){try{if(window.ym&&window.YM_ID)ym(window.YM_ID,'reachGoal',n)}catch(e){}}
 function beep(f,len,vol,type,delay){if(!ac||ac.state!=='running')return;var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)}
 function crash(){beep(110,.35,.25,'sawtooth');for(var i=0;i<9;i++)beep(1400+Math.random()*2600,.12+Math.random()*.2,.06,'triangle',Math.random()*.3)}
 function go(){
- timer=null;if(busy()){timer=setTimeout(go,4000);return}
- started=true;try{localStorage.setItem(KEY,today)}catch(e){}
- var css=document.createElement('style');
+ if(active)return;if(busy()){later(rnd(5,9));return}
+ active=true;
+ /* 0: слева потом справа, 1: справа потом слева, 2: вся разом, 3: только левый край, 4: только правый */
+ var kind;do{kind=Math.random()*5|0}while(kind===lastKind);lastKind=kind;var partial=kind>2;
+ var css=document.getElementById('gl-css')||document.createElement('style');css.id='gl-css';
  css.textContent='#gl-c{position:fixed;inset:0;width:100%;height:100%;z-index:900;pointer-events:none}.gl-h{position:fixed;z-index:902;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.gl-h:active{cursor:grabbing}'+
  '#gl-m{position:fixed;z-index:901;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-1.5deg);width:min(340px,calc(100% - 32px));box-sizing:border-box;background:#fffaf3;color:#5a2f40;border-radius:22px;padding:18px 18px 16px;text-align:center;box-shadow:0 18px 50px #0007;font:500 15px/1.45 Montserrat,system-ui,sans-serif;animation:glin .45s cubic-bezier(.2,1.6,.4,1)}#gl-m b{display:block;font-size:1.35rem;margin-bottom:6px}#gl-m .r{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}#gl-m button{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;cursor:pointer;background:#f1e3e6;color:#7d4458}#gl-m button.p{background:#c2828f;color:#fff}@keyframes glin{from{opacity:0;transform:translate(-50%,-30%) scale(.7)}}@keyframes glshake{20%{translate:-9px 5px}40%{translate:8px -4px}60%{translate:-6px 3px}80%{translate:4px -2px}}.gl-shake{animation:glshake .45s}';
  document.head.appendChild(css);
@@ -32,10 +34,11 @@ function go(){
  var pin=[0,1],done=false,over=false,t0=performance.now(),hs=[],msg=null,helpT=null;
  var COL=['#ff5f6d','#ffd23f','#4fd1ff','#7dff9a','#c48bff'];
  function card(html){if(msg)msg.remove();msg=document.createElement('div');msg.id='gl-m';msg.setAttribute('role','status');msg.innerHTML=html;document.body.appendChild(msg);return msg}
- function ask(){var m=card('<b>Ой! Гирлянда упала 🙈</b>Повесьте обратно: возьмите за конец пальцем и дотяните до гвоздика наверху. Потом второй.<div class="r"><button type="button" class="p" data-a>Сейчас повешу!</button><button type="button" data-x>Не до неё</button></div>');
-  m.querySelector('[data-a]').onclick=function(){m.remove();msg=null};m.querySelector('[data-x]').onclick=close;
+ function ask(){var TXT=partial?[['Эй, гирлянда отцепилась! 😅','Один край свалился. Повесь обратно: хватай за ✋ и тащи на гвоздик.'],['Ой, краешек отвалился 🙈','Прицепи его обратно на гвоздик.']]:[['Эй, гирлянда упала! 🙈','Повесь обратно: хватай за ✋ и тащи на гвоздик. Сначала один конец, потом второй.'],['Бабах! Гирлянда на полу 💥','Подними и повесь на оба гвоздика.'],['Ну вот, свалилась 🎄','Повесишь обратно? Бери за ✋ и тащи наверх.']],x=TXT[Math.random()*TXT.length|0];
+  var m=card('<b>'+x[0]+'</b>'+x[1]+'<div class="r"><button type="button" class="p" data-a>Сейчас повешу!</button><button type="button" data-x>Потом</button></div>');
+  m.querySelector('[data-a]').onclick=function(){m.remove();msg=null};m.querySelector('[data-x]').onclick=function(){skipped++;close()};
   helpT=setTimeout(function(){if(done||over)return;var m=card('<b>Не получается?</b>Бывает, дома тоже не с первого раза 😄<div class="r"><button type="button" class="p" data-a>Сам повешу</button><button type="button" data-h>Помогите повесить</button></div>');m.querySelector('[data-a]').onclick=function(){m.remove();msg=null};m.querySelector('[data-h]').onclick=function(){m.remove();msg=null;pin=[0,1];hs.forEach(function(h){h.drag=null});check()}},25000)}
- function close(){if(over)return;over=true;clearTimeout(helpT);removeEventListener('resize',onr);[cv,msg].concat(hs.map(function(h){return h.el})).forEach(function(e){if(e)e.remove()});if(orig)orig.style.visibility='';away.forEach(function(n){n.style.removeProperty('visibility')})}
+ function close(){if(over)return;over=true;active=false;if(skipped<2)later(rnd(60,150));clearTimeout(helpT);removeEventListener('resize',onr);[cv,msg].concat(hs.map(function(h){return h.el})).forEach(function(e){if(e)e.remove()});if(orig)orig.style.visibility='';document.body.classList.remove('gl-shake');away.forEach(function(n){n.style.removeProperty('visibility')})}
  function onr(){size()}addEventListener('resize',onr);
  [0,1].forEach(function(n){var el=document.createElement('div');el.className='gl-h';el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',(n?'Правый':'Левый')+' конец гирлянды: нажмите Enter, чтобы повесить');el.hidden=true;document.body.appendChild(el);var h={el:el,drag:null,i:n?N-1:0};hs.push(h);
   el.addEventListener('pointerdown',function(e){if(done)return;e.preventDefault();audio();el.setPointerCapture(e.pointerId);h.drag=[e.clientX,e.clientY];pin[n]=null;if(msg){msg.remove();msg=null}beep(520,.08,.08)});
@@ -46,16 +49,14 @@ function go(){
  function check(){if(done||pin[0]===null||pin[1]===null)return;done=true;clearTimeout(helpT);hs.forEach(function(h){h.el.hidden=true});goal('garland_fixed');
   [1047,1319,1568,2093].forEach(function(f,i){beep(f,.5,.1,'triangle',i*.13)});
   var n=0,iv=setInterval(function(){if(window.nyBurst)nyBurst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.4),18);if(++n>5)clearInterval(iv)},220);
-  setTimeout(function(){if(over)return;var secs=Math.round((performance.now()-t0)/1000),m=card('<b>Ура! Гирлянда на месте 🎉</b>Справились за '+secs+' сек. Теперь в доме снова праздник.<div class="r"><button type="button" class="p" data-s>📤 А друзья смогут?</button><button type="button" data-x>Закрыть</button></div>');m.style.top='64%';
-   m.querySelector('[data-x]').onclick=close;
-   m.querySelector('[data-s]').onclick=function(){var b=this,url='https://studio.dvoretckaya.ru/?garland=1&utm_source=share&utm_medium=social&utm_campaign=garland',text='🎄 У меня тут гирлянда упала, и я повесил(а) её за '+secs+' сек. Сможете быстрее? 👇';goal('garland_share');
-    function copy(){if(navigator.clipboard)navigator.clipboard.writeText(text+'\n'+url).then(function(){b.textContent='Скопировано ✓ Отправьте другу'},function(){prompt('Скопируйте:',text+' '+url)});else prompt('Скопируйте:',text+' '+url)}
-    if(navigator.share)navigator.share({text:text,url:url}).catch(function(e){if(e.name!=='AbortError')copy()});else copy()}},900)}
+  setTimeout(function(){if(over)return;var OK=['Вот спасибо! Висит 🎉','Красота! Как новенькая ✨','Есть! Держится… пока 😄'];card('<b>'+OK[Math.random()*OK.length|0]+'</b>');setTimeout(close,2800)},900)}
  /* физика верёвки */
  var fallen=false,last=performance.now(),acc=0;
- setTimeout(function(){if(over)return;pin[0]=null;beep(300,.15,.15,'square')},900);
- setTimeout(function(){if(over)return;pin[1]=null;beep(240,.15,.15,'square')},1700);
- setTimeout(function(){if(over)return;fallen=true;crash();document.body.classList.add('gl-shake');setTimeout(function(){document.body.classList.remove('gl-shake')},500);if(navigator.vibrate&&ac)try{navigator.vibrate([90,40,60])}catch(e){}hs.forEach(function(h){h.el.hidden=false});goal('garland_fall');ask();t0=performance.now()},2600);
+ function drop(n){if(over)return;pin[n]=null;beep(n?240:300,.15,.15,'square')}
+ var gap=kind===2?0:700,first=kind===1||kind===4?1:0,when=500,boom=when+(partial?700:gap+900);
+ setTimeout(function(){drop(first);if(kind===2)drop(1-first)},when);
+ if(!partial&&gap)setTimeout(function(){drop(1-first)},when+gap);
+ setTimeout(function(){if(over)return;fallen=true;crash();document.body.classList.add('gl-shake');setTimeout(function(){document.body.classList.remove('gl-shake')},500);if(navigator.vibrate&&ac&&ac.state==='running')try{navigator.vibrate([90,40,60])}catch(e){}hs.forEach(function(h,n){h.el.hidden=pin[n]!==null});goal('garland_fall');ask();t0=performance.now()},boom);
 
  function sim(){var floor=H-52,i,p;for(i=0;i<N;i++){p=P[i];var damp=fallen&&!done?.93:.985,vx=(p.x-p.px)*damp,vy=(p.y-p.py)*damp;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+.55;if(p.y>floor){p.y=floor;p.px=p.x-vx*.6}if(fallen&&pin[0]===null&&pin[1]===null&&!hs[0].drag&&!hs[1].drag&&p.y>floor-70){var sp=Math.min(W-90,760),tx=(W-sp)/2+sp*i/(N-1);p.x+=(tx-p.x)*.035}p.x=Math.max(10,Math.min(W-10,p.x))}
   for(var it=0;it<28;it++){hold();for(i=0;i<N-1;i++){var a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(!done&&fallen&&d<seg)continue;var k=(d-seg)/d*.5;a.x+=dx*k;a.y+=dy*k;b.x-=dx*k;b.y-=dy*k}hold()}}
