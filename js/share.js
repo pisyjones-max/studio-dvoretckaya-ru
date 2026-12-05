@@ -34,8 +34,10 @@
     box.querySelector('.cp').onclick=function(){goal('share_copy');copy(ta.value,ta).then(function(ok){note.textContent=ok?'Текст скопирован ✓ Вставьте его в пост.':'Выделите текст и скопируйте вручную.'})};
     function save(){var l=document.createElement('a');l.href=img.src;l.download=file?file.name:'moya-rabota.jpg';document.body.appendChild(l);l.click();l.remove()}
     function go(sel,make,name){var a=box.querySelector(sel);function set(){a.href=make()}set();ta.addEventListener('input',set);a.addEventListener('click',function(){save();copy(ta.value,ta);goal(name);note.textContent='Картинка скачана, текст скопирован. Прикрепите картинку и вставьте текст.'})}
-    var phone=box.contains(main)&&window.matchMedia('(pointer:coarse)').matches;
-    if(phone){box.querySelector('.vk').remove();box.querySelector('.tg').remove();main.textContent='📤 Отправить картинку с постом';note.textContent='Нажмите жёлтую кнопку и выберите Telegram, ВКонтакте или другое приложение: картинка уйдёт вместе с постом.'}
+    var phone=window.matchMedia('(pointer:coarse)').matches,can=box.contains(main);
+    if(phone){box.querySelector('.vk').remove();box.querySelector('.tg').remove();
+      if(can){main.textContent='📤 Отправить картинку с постом';note.textContent='Нажмите жёлтую кнопку и выберите Telegram, ВКонтакте или другое приложение: картинка уйдёт вместе с постом.'}
+      else note.textContent='Этот браузер не умеет отправлять картинку. Нажмите на рисунок и удерживайте, чтобы сохранить, затем прикрепите его в Telegram или ВК и вставьте скопированный текст. Или откройте страницу в Chrome или Safari.'}
     else{note.textContent='ВКонтакте и Telegram: картинка скачается сама. Прикрепите её к посту и вставьте скопированный текст.';go('.vk',function(){return 'https://vk.com/share.php?url='+encodeURIComponent(K.url)+'&title='+encodeURIComponent(K.title)+'&comment='+encodeURIComponent(ta.value)},'share_vk');
     go('.tg',function(){return 'https://t.me/share/url?url='+encodeURIComponent(K.url)+'&text='+encodeURIComponent(ta.value.replace(K.url,'').replace(/\n{3,}/g,'\n\n'))},'share_tg')}
     img.parentNode.insertBefore(box,img.nextSibling.nextSibling||null);
