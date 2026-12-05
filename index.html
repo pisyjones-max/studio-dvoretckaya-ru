@@ -836,7 +836,7 @@ body.menu-open{overflow:hidden}
   /* открытка: ёлка + полароид с селфи. Фото обрабатывается только в браузере и никуда не отправляется */
   var photo=null;
   function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstChild}
-  function sheet(inner){var d=el('<div role="dialog" aria-modal="true" class="nyd"><div class="nydi">'+inner+'</div></div>');document.body.appendChild(d);return d}
+  function sheet(inner){var d=el('<div role="dialog" aria-modal="true" class="nyd ym-hide-content"><div class="nydi">'+inner+'</div></div>');document.body.appendChild(d);return d}
   document.getElementById('ny-card').onclick=function(){
     var d=sheet('<h3>Кто нарядил ёлку?</h3><label class="nyf">📸 <span>Добавить селфи или фото</span><input type="file" accept="image/*" hidden></label><input name="n" maxlength="30" placeholder="Имя, например: Саша"><input name="a" maxlength="12" placeholder="Возраст (по желанию)" inputmode="numeric"><input name="c" maxlength="24" placeholder="Город (по желанию)"><p>Фото никуда не отправляется: открытка создаётся прямо на вашем устройстве. Можно и без фото.</p><div class="nyr"><button type="button" data-go>💌 Создать открытку</button><button type="button" data-x>Закрыть</button></div>');
     var f=d.querySelector('[type=file]'),lab=d.querySelector('.nyf span');if(photo)lab.textContent='Фото выбрано ✓ (заменить)';
@@ -2184,19 +2184,20 @@ body.menu-open{overflow:hidden}
     };
 </script>
 <script src="form-guard.js"></script>
-<script>
-   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-   m[i].l=1*new Date();
-   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    window.YM_ID = 114898894;
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114898894', 'ym');
 
-   var YM_ID = 0; // <-- впишите номер счётчика Яндекс.Метрики, напр. 98765432
-   if (YM_ID) {
-     ym(YM_ID, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});
-   }
+    ym(114898894, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 </script>
-<!-- /Yandex.Metrika -->
+<noscript><div><img src="https://mc.yandex.ru/watch/114898894" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 <div id="prog"></div><a id="fab" href="#contact">Записаться</a>
 <script>
 (function(){
@@ -2358,6 +2359,6 @@ addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd)}
 })();
 </script>
 <a id="hubbtn" href="/hub/" rel="nofollow">Хаб</a>
-<script src="/js/share.js?v=3" defer></script>
+<script src="/js/share.js?v=4" defer></script>
 </body>
 </html>

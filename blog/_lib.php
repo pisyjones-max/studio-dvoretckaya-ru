@@ -37,7 +37,23 @@ function text_html($t) {
 function layout($title, $desc, $canon, $body, $img = '', $ld = '') {
     $og = $img ? '<meta property="og:image" content="' . h($img) . '">' : '';
     $ab = auth_ok() ? '<div class="ab"><a href="/blog/admin.php' . (isset($GLOBALS['edit_slug']) ? '?e=' . h($GLOBALS['edit_slug']) . '">✎ Править запись' : '">✎ Админка') . '</a></div>' : '';
-    return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . h($title) . '</title><meta name="description" content="' . h($desc) . '"><link rel="canonical" href="' . h($canon) . '"><meta property="og:title" content="' . h($title) . '"><meta property="og:description" content="' . h($desc) . '"><meta property="og:type" content="article">' . $og . '<link rel="icon" href="/img/favicon.png"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><style>' . CSS . '</style>' . $ld . '</head><body><header><a href="/"><img src="/img/Elegant-Art-Studio-Logo.webp" alt="Студия творчества и вдохновения Ольги Дворецкой"></a><nav><a href="/">Главная</a><a href="/blog/">Блог</a><a href="/#contact">Контакты</a></nav></header><main>' . $body . '</main><footer>© Студия творчества и вдохновения · <a href="tel:+79264281144">+7 (926) 428-11-44</a></footer>' . $ab . '</body></html>';
+    return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . h($title) . '</title><meta name="description" content="' . h($desc) . '"><link rel="canonical" href="' . h($canon) . '"><meta property="og:title" content="' . h($title) . '"><meta property="og:description" content="' . h($desc) . '"><meta property="og:type" content="article">' . $og . '<link rel="icon" href="/img/favicon.png"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><style>' . CSS . '</style>' . $ld . '</head><body><header><a href="/"><img src="/img/Elegant-Art-Studio-Logo.webp" alt="Студия творчества и вдохновения Ольги Дворецкой"></a><nav><a href="/">Главная</a><a href="/blog/">Блог</a><a href="/#contact">Контакты</a></nav></header><main>' . $body . '</main><footer>© Студия творчества и вдохновения · <a href="tel:+79264281144">+7 (926) 428-11-44</a></footer>' . $ab . <<<'YM'
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    window.YM_ID = 114898894;
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114898894', 'ym');
+
+    ym(114898894, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114898894" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+YM
+    . '</body></html>';
 }
 function save_photo($tmp) {
     $i = @getimagesize($tmp);
