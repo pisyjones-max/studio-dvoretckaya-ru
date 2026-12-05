@@ -101,6 +101,8 @@ footer{margin-top:0!important}.side.fl{position:absolute;width:150px;opacity:.28
 .sheet img{max-width:min(92vw,640px);max-height:68vh;background:#fff;border-radius:8px}
 .sheet a,.sheet button{background:#fff;color:#8e4f66;border-radius:999px;padding:.7rem 1.4rem;font-weight:700}
 </style>
+<meta name="color-scheme" content="only light">
+<style>:root{color-scheme:only light}.kit{max-width:520px;margin:1rem auto 0;text-align:center;color:#7d4458}.kit input[type=range]{width:100%;max-width:320px;accent-color:#c2828f;min-height:36px}.sz{display:block}.sz span{display:flex;align-items:center;justify-content:center;gap:14px;min-height:56px}.sz i{display:block;flex:none;border-radius:50%;background:#c2828f}.mix{margin-top:.6rem;background:#fff;border-radius:18px;padding:.8rem}.mix summary{font-weight:700;cursor:pointer}.mr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:.6rem 0}.mr button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #0003;cursor:pointer}.mr button[aria-pressed=true]{outline:3px solid #8e4f66;outline-offset:1px}.mo{display:flex;align-items:center;justify-content:center;gap:10px;margin:.5rem 0;font-size:.85rem}.mo i{width:52px;height:52px;border-radius:50%;box-shadow:0 3px 8px #0003;flex:none}.mix .t{border:2px solid #c2828f;border-radius:999px;background:#fff;color:#8e4f66;font-weight:700;min-height:44px;padding:0 1.2rem;cursor:pointer}.own{display:block;margin-top:.7rem;font-size:.9rem}.own input{vertical-align:middle;width:52px;height:36px}</style>
 </head>
 <body class="bg-gray-50 text-gray-800">
 <header class="site-header">
@@ -253,9 +255,9 @@ document.documentElement.classList.add('js');
 var io='IntersectionObserver' in window&&new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.1});
 document.querySelectorAll('.up').forEach(function(el){io?io.observe(el):el.classList.add('on')});
 /* эбру: математика растекания капли и движения иглы */
-var c=document.getElementById('ebru'),x=c.getContext('2d'),drops=[],cols=['#e8668a','#f6c453','#6cc5d9','#f4efe6','#9a85d1','#d9433f'],cur=0,auto=true;
+var c=document.getElementById('ebru'),x=c.getContext('2d'),drops=[],cols=['#e8668a','#f6c453','#6cc5d9','#f4efe6','#9a85d1','#d9433f','#2e9e5b','#a8d86e','#2f5fb3','#f08a3c','#8a5330','#1b2233'],cur=0,auto=true;
 function drop(cx,cy,r,col){drops.forEach(function(d){d.p.forEach(function(p){var dx=p[0]-cx,dy=p[1]-cy,k=Math.sqrt(1+r*r/Math.max(dx*dx+dy*dy,.01));p[0]=cx+dx*k;p[1]=cy+dy*k})});
- var p=[];for(var i=0;i<140;i++){var a=i/140*6.2832;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}drops.push({c:col,p:p});if(drops.length>70)drops.shift()}
+ var p=[];for(var i=0;i<140;i++){var a=i/140*6.2832;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}drops.push({c:col,p:p});if(drops.length>220)drops.shift()}
 function comb(ax,ay,bx,by){var L=Math.hypot(bx-ax,by-ay);if(L<1)return;var ux=(bx-ax)/L,uy=(by-ay)/L,l=28;
  drops.forEach(function(d){var q=[];d.p.forEach(function(p){var k=L*Math.pow(l/(l+Math.hypot(p[0]-bx,p[1]-by)),2);p[0]+=ux*k;p[1]+=uy*k});
  for(var i=0;i<d.p.length;i++){var a=d.p[i],b=d.p[(i+1)%d.p.length];q.push(a);if(d.p.length<1200&&Math.hypot(b[0]-a[0],b[1]-a[1])>9)q.push([(a[0]+b[0])/2,(a[1]+b[1])/2])}d.p=q})}
@@ -273,21 +275,39 @@ function keep(){hist.push(JSON.stringify(drops));if(hist.length>15)hist.shift()}
 function refine(){drops.forEach(function(d){var q=[];for(var i=0;i<d.p.length;i++){var a=d.p[i],b=d.p[(i+1)%d.p.length];q.push(a);if(q.length<1200&&d.p.length<1200&&Math.hypot(b[0]-a[0],b[1]-a[1])>9)q.push([(a[0]+b[0])/2,(a[1]+b[1])/2])}d.p=q})}
 function swirl(cx,cy){for(var n=0;n<6;n++){drops.forEach(function(d){d.p.forEach(function(p){var dx=p[0]-cx,dy=p[1]-cy,r=Math.hypot(dx,dy),t=.32*Math.exp(-r/110),C=Math.cos(t),S=Math.sin(t);p[0]=cx+dx*C-dy*S;p[1]=cy+dx*S+dy*C})});refine()}}
 function rake(a,p){var L=Math.hypot(p[0]-a[0],p[1]-a[1])||1,nx=-(p[1]-a[1])/L,ny=(p[0]-a[0])/L;for(var k=-3;k<=3;k++){var o=k*75;comb(a[0]+nx*o,a[1]+ny*o,p[0]+nx*o,p[1]+ny*o)}}
-c.addEventListener('pointerdown',function(e){keep();last=pos(e);moved=false;c.setPointerCapture(e.pointerId)});
-c.addEventListener('pointermove',function(e){if(!last||tool==='swirl')return;var p=pos(e);if(Math.hypot(p[0]-last[0],p[1]-last[1])>8){moved=true;(tool==='rake'?rake:function(a,q){comb(a[0],a[1],q[0],q[1])})(last,p);last=p;draw()}});
-c.addEventListener('pointerup',function(){if(last&&!moved){if(tool==='drop'){drop(last[0],last[1],46,cols[cur]);cur=(cur+1)%6;mark();draw()}else if(tool==='swirl'){swirl(last[0],last[1]);draw()}else hist.pop()}last=null});
+var dsize=46;
+function dab(p){var r=dsize*.7,q=[];for(var i=0;i<28;i++){var a=i/28*6.2832;q.push([p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r])}drops.push({c:'#17364a',p:q});if(drops.length>600)drops.shift()}
+c.addEventListener('pointerdown',function(e){keep();last=pos(e);moved=false;c.setPointerCapture(e.pointerId);if(tool==='erase'){dab(last);draw()}});
+c.addEventListener('pointermove',function(e){if(!last||tool==='swirl')return;var p=pos(e);if(tool==='erase'){var L=Math.hypot(p[0]-last[0],p[1]-last[1]),st=dsize*.35;if(L<st)return;for(var j=1;j<=L/st;j++)dab([last[0]+(p[0]-last[0])*j*st/L,last[1]+(p[1]-last[1])*j*st/L]);moved=true;last=p;draw();return}if(Math.hypot(p[0]-last[0],p[1]-last[1])>8){moved=true;(tool==='rake'?rake:function(a,q){comb(a[0],a[1],q[0],q[1])})(last,p);last=p;draw()}});
+c.addEventListener('pointerup',function(){if(last&&!moved){if(tool==='drop'){drop(last[0],last[1],dsize,cols[cur]);draw()}else if(tool==='erase'){draw()}else if(tool==='swirl'){swirl(last[0],last[1]);draw()}else hist.pop()}last=null});
 c.addEventListener('pointercancel',function(){last=null});
 var tl=document.getElementById('tools'),hint=document.getElementById('hint');
 function btn(box,text,fn){var b=document.createElement('button');b.type='button';b.className='t';b.textContent=text;b.onclick=fn;box.appendChild(b);return b}
-var TOOLS=[['drop','💧 Капля','Нажмите на воду, чтобы капнуть. Проведите, чтобы потянуть краску.'],['needle','🪡 Игла','Ведите по воде и вытягивайте лепестки и завитки.'],['rake','🪮 Гребень','Проведите через весь лоток: несколько зубьев сразу.'],['swirl','🌀 Вихрь','Нажмите на воду, и краски закрутятся.']];
+var TOOLS=[['drop','💧 Капля','Нажмите на воду, чтобы капнуть. Проведите, чтобы потянуть краску.'],['needle','🪡 Игла','Ведите по воде и вытягивайте лепестки и завитки.'],['rake','🪮 Гребень','Проведите через весь лоток: несколько зубьев сразу.'],['swirl','🌀 Вихрь','Нажмите на воду, и краски закрутятся.'],['erase','🧽 Ластик','Ведите по воде, чтобы стереть краску. Толщину меняет ползунок.']];
 TOOLS.forEach(function(t){var b=btn(tl,t[1],function(){tool=t[0];hint.textContent=t[2];tl.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});if(t[0]==='drop')b.click()});
-function rain(){keep();for(var i=0;i<12;i++)drop(80+Math.random()*640,70+Math.random()*460,22+Math.random()*42,cols[Math.random()*6|0]);draw()}
+function rain(){keep();for(var i=0;i<12;i++)drop(80+Math.random()*640,70+Math.random()*460,22+Math.random()*42,cols[Math.random()*cols.length|0]);draw()}
 function paper(){var o=document.createElement('canvas');o.width=880;o.height=760;var g=o.getContext('2d');g.fillStyle='#fffaf3';g.fillRect(0,0,880,760);g.drawImage(c,40,40);g.fillStyle='#8e4f66';g.textAlign='center';g.font='700 30px Georgia,serif';g.fillText('Моё эбру',440,692);g.font='20px sans-serif';g.fillText('Студия Ольги Дворецкой · Раменское · studio.dvoretckaya.ru',440,728);
  var url=o.toDataURL('image/png'),d=document.createElement('div');d.className='sheet';d.innerHTML='<img alt="Ваш рисунок эбру"><div>На телефоне нажмите на картинку и удерживайте, чтобы сохранить</div><div style="display:flex;gap:.7rem"><a download="moe-ebru.png">Скачать</a><button type="button">Закрыть</button></div>';d.querySelector('img').src=url;d.querySelector('a').href=url;d.querySelector('button').onclick=function(){d.remove()};document.body.appendChild(d)}
-var pal=document.getElementById('pal'),names=['розовый','жёлтый','голубой','белый','сиреневый','красный'];
+var pal=document.getElementById('pal'),names=['розовый','жёлтый','голубой','белый','сиреневый','красный','зелёный','салатовый','синий','оранжевый','коричневый','чёрный'];
 function mark(){pal.querySelectorAll('[data-i]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.i==cur)})}
-cols.forEach(function(col,i){var b=document.createElement('button');b.type='button';b.style.background=col;b.dataset.i=i;b.setAttribute('aria-label','Краска: '+names[i]);b.onclick=function(){cur=i;mark()};pal.appendChild(b)});
-var act=document.createElement('div');act.className='pal';pal.after(act);
+function swatch(col,name){var i=cols.indexOf(col);if(i<0){i=cols.push(col)-1}var old=pal.querySelector('[data-i="'+i+'"]');if(!old){var b=document.createElement('button');b.type='button';paint(b,col);b.dataset.i=i;b.title=name;b.setAttribute('aria-label','Краска: '+name);b.onclick=function(){cur=i;mark();if(tool==='erase')tl.querySelector('button').click()};pal.appendChild(b)}cur=i;mark()}
+function paint(el,col){el.style.backgroundColor=col;el.style.backgroundImage='linear-gradient('+col+','+col+')'}
+cols.slice().forEach(function(col,i){swatch(col,names[i])});cur=0;
+/* размер капли и смешивание красок */
+var kit=document.createElement('div');kit.className='kit';
+kit.innerHTML='<label class="sz"><b>Размер капли и ластика</b><span><input type="range" min="10" max="120" value="46" id="szr"><i id="szd"></i></span></label>'+
+'<details class="mix"><summary>🧪 Смешать краски</summary><p>Выберите две краски и сколько взять каждой.</p><div class="mr" id="m1"></div><div class="mr" id="m2"></div><input type="range" min="0" max="100" value="50" id="mk" aria-label="Пропорция смешивания"><div class="mo"><i id="mres"></i><span id="mpc"></span></div><button type="button" class="t" id="mtake">Добавить в палитру</button><label class="own">или свой цвет: <input type="color" id="own" value="#40b080"></label></details>';
+pal.after(kit);
+var szr=kit.querySelector('#szr'),szd=kit.querySelector('#szd');function sz(){dsize=+szr.value;var d=Math.round(6+dsize*.4);szd.style.width=szd.style.height=d+'px'}szr.oninput=sz;sz();
+var m=[1,2],base=cols.slice(0,12),mk=kit.querySelector('#mk'),mixed='';
+function rgb(h){return[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)/255})}
+function blend(a,b,t){var A=rgb(a),B=rgb(b);return'#'+A.map(function(v,i){var w=B[i],g=Math.pow(Math.max(v,.04),1-t)*Math.pow(Math.max(w,.04),t),l=v*(1-t)+w*t;return('0'+Math.round((g*.75+l*.25)*255).toString(16)).slice(-2)}).join('')}
+function upd(){var t=mk.value/100;mixed=blend(base[m[0]],base[m[1]],t);paint(kit.querySelector('#mres'),mixed);kit.querySelector('#mpc').textContent=names[m[0]]+' '+(100-mk.value)+'% + '+names[m[1]]+' '+mk.value+'%';[0,1].forEach(function(n){kit.querySelectorAll('#m'+(n+1)+' button').forEach(function(x,i){x.setAttribute('aria-pressed',i===m[n])})})}
+[0,1].forEach(function(n){base.forEach(function(col,i){var b=document.createElement('button');b.type='button';paint(b,col);b.setAttribute('aria-label',(n+1)+'-я краска: '+names[i]);b.onclick=function(){m[n]=i;upd()};kit.querySelector('#m'+(n+1)).appendChild(b)})});
+mk.oninput=upd;upd();
+kit.querySelector('#mtake').onclick=function(){swatch(mixed,'смешанный');hint.textContent='Новая краска добавлена в палитру и уже выбрана.'};
+kit.querySelector('#own').onchange=function(){swatch(this.value,'свой цвет')};
+var act=document.createElement('div');act.className='pal';kit.after(act);
 [['🌧 Дождь из красок',rain],['↩ Отменить',function(){if(hist.length){drops=JSON.parse(hist.pop());draw()}}],['Чистая вода',function(){keep();drops=[];draw()}],['Готовый узор',function(){keep();demo()}],['📄 Перенести на бумагу',paper]].forEach(function(a){btn(act,a[0],a[1])});
 mark();demo();
 window.__ebru={get:function(){return drops},set:function(v){drops=v},drop:drop,comb:comb,draw:draw,keep:keep};
@@ -300,7 +320,7 @@ function tick(){g.clearRect(0,0,W,H);F.forEach(function(f){f.y+=f.v;f.a+=.008;f.
 size();addEventListener('resize',size);tick();
 })();
 </script>
-<script src="/js/ebru-ideas.js?v=1" defer></script>
+<script src="/js/ebru-ideas.js?v=2" defer></script>
 <script src="/js/share.js?v=4" defer></script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
