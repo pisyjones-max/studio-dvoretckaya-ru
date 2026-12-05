@@ -32,9 +32,12 @@
     if(!(file&&navigator.canShare&&navigator.canShare({files:[file]})))main.remove();
     else main.onclick=function(){var t=ta.value;copy(t,ta);goal('share_native');navigator.share({files:[file],text:t}).then(function(){note.textContent='Готово! Если приложение не подставило текст, вставьте его: он уже скопирован.'},function(){})};
     box.querySelector('.cp').onclick=function(){goal('share_copy');copy(ta.value,ta).then(function(ok){note.textContent=ok?'Текст скопирован ✓ Вставьте его в пост.':'Выделите текст и скопируйте вручную.'})};
-    function go(sel,make,name){var a=box.querySelector(sel);function set(){a.href=make()}set();ta.addEventListener('input',set);a.addEventListener('click',function(){copy(ta.value,ta);goal(name);note.textContent='Текст скопирован. Не забудьте прикрепить картинку к посту.'})}
-    go('.vk',function(){return 'https://vk.com/share.php?url='+encodeURIComponent(K.url)+'&title='+encodeURIComponent(K.title)+'&comment='+encodeURIComponent(ta.value)},'share_vk');
-    go('.tg',function(){return 'https://t.me/share/url?url='+encodeURIComponent(K.url)+'&text='+encodeURIComponent(ta.value.replace(K.url,'').replace(/\n{3,}/g,'\n\n'))},'share_tg');
+    function save(){var l=document.createElement('a');l.href=img.src;l.download=file?file.name:'moya-rabota.jpg';document.body.appendChild(l);l.click();l.remove()}
+    function go(sel,make,name){var a=box.querySelector(sel);function set(){a.href=make()}set();ta.addEventListener('input',set);a.addEventListener('click',function(){save();copy(ta.value,ta);goal(name);note.textContent='Картинка скачана, текст скопирован. Прикрепите картинку и вставьте текст.'})}
+    var phone=box.contains(main)&&window.matchMedia('(pointer:coarse)').matches;
+    if(phone){box.querySelector('.vk').remove();box.querySelector('.tg').remove();main.textContent='📤 Отправить картинку с постом';note.textContent='Нажмите жёлтую кнопку и выберите Telegram, ВКонтакте или другое приложение: картинка уйдёт вместе с постом.'}
+    else{note.textContent='ВКонтакте и Telegram: картинка скачается сама. Прикрепите её к посту и вставьте скопированный текст.';go('.vk',function(){return 'https://vk.com/share.php?url='+encodeURIComponent(K.url)+'&title='+encodeURIComponent(K.title)+'&comment='+encodeURIComponent(ta.value)},'share_vk');
+    go('.tg',function(){return 'https://t.me/share/url?url='+encodeURIComponent(K.url)+'&text='+encodeURIComponent(ta.value.replace(K.url,'').replace(/\n{3,}/g,'\n\n'))},'share_tg')}
     img.parentNode.insertBefore(box,img.nextSibling.nextSibling||null);
   }
   new MutationObserver(function(list){list.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.matches('.sheet,.nyd'))enhance(n.querySelector('.nydi')?n.querySelector('.nydi'):n)})})}).observe(document.body,{childList:true});
